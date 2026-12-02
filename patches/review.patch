@@ -1,0 +1,759 @@
+diff --git a/crates/leanvm_core/src/cpu/program.rs b/crates/leanvm_core/src/cpu/program.rs
+index 90ea092..74e9947 100644
+--- a/crates/leanvm_core/src/cpu/program.rs
++++ b/crates/leanvm_core/src/cpu/program.rs
+@@ -53,10 +53,10 @@ impl Program {
+     /// The protocol half of the transcript's session tag: the proof system, its sponge and codecs, its version.
+     ///
+     /// The program's digest follows it in the tag, naming the relation.
+-    const SESSION_TAG: &'static [u8] = b"leanvm/rv64im-proof/blake2s-duplex/gf2-192/v2";
++    const SESSION_TAG: &'static [u8] = b"leanvm/rv64im-proof/blake2s-duplex/gf2-192/v3";
+ 
+     /// The session tag of a zero-knowledge proof: another protocol, so no challenge of one kind is one of the other.
+-    const ZK_SESSION_TAG: &'static [u8] = b"leanvm/rv64im-zk-proof/blake2s-duplex/gf2-192/v1";
++    const ZK_SESSION_TAG: &'static [u8] = b"leanvm/rv64im-zk-proof/blake2s-duplex/gf2-192/v2";
+ 
+     /// The cycles between two checks of a running trace against one commitment.
+     const SIZE_CHECK_PERIOD: u64 = 1 << 16;
+diff --git a/crates/leanvm_core/src/cpu/proof.rs b/crates/leanvm_core/src/cpu/proof.rs
+index 279ad2a..d70a6ff 100644
+--- a/crates/leanvm_core/src/cpu/proof.rs
++++ b/crates/leanvm_core/src/cpu/proof.rs
+@@ -31,8 +31,8 @@ impl ProofKind {
+     /// The magic tells the two kinds apart, so a proof of one kind is refused as the other.
+     const fn envelope(self) -> Envelope {
+         match self {
+-            Self::Plain => Envelope::new(*b"LVMP", 17),
+-            Self::ZeroKnowledge => Envelope::new(*b"LVMZ", 1),
++            Self::Plain => Envelope::new(*b"LVMP", 18),
++            Self::ZeroKnowledge => Envelope::new(*b"LVMZ", 2),
+         }
+     }
+ }
+diff --git a/crates/leanvm_core/src/rec/tree/design.rs b/crates/leanvm_core/src/rec/tree/design.rs
+index 8988560..efd339e 100644
+--- a/crates/leanvm_core/src/rec/tree/design.rs
++++ b/crates/leanvm_core/src/rec/tree/design.rs
+@@ -39,7 +39,7 @@ use primitives::multilinear::mle_eval_par;
+ use std::ops::Range;
+ 
+ /// The protocol half of every recursion proof's session tag.
+-const DOMAIN: &[u8] = b"leanvm-tree-16";
++const DOMAIN: &[u8] = b"leanvm-tree-17";
+ 
+ /// The tier of a tree of one tier, or of a claim-set tree's small tier: the first level's.
+ pub(crate) const SMALL: usize = 0;
+diff --git a/crates/leanvm_core/src/rec/tree/proof.rs b/crates/leanvm_core/src/rec/tree/proof.rs
+index 680371f..e0afc54 100644
+--- a/crates/leanvm_core/src/rec/tree/proof.rs
++++ b/crates/leanvm_core/src/rec/tree/proof.rs
+@@ -30,7 +30,7 @@ impl TreeProof {
+     /// The header of a tree proof's bytes: the magic `LVMT`, then the tree protocol's version.
+     ///
+     /// The version is bumped by every change to what a tree proof says.
+-    const ENVELOPE: Envelope = Envelope::new(*b"LVMT", 19);
++    const ENVELOPE: Envelope = Envelope::new(*b"LVMT", 20);
+ 
+     /// The kind of node that made the proof.
+     #[must_use]
+diff --git a/crates/leanvm_core/src/rv/semantics/ext.rs b/crates/leanvm_core/src/rv/semantics/ext.rs
+index 328ad63..22e59cf 100644
+--- a/crates/leanvm_core/src/rv/semantics/ext.rs
++++ b/crates/leanvm_core/src/rv/semantics/ext.rs
+@@ -14,10 +14,10 @@
+ //!
+ //! The class has no circuit. `y^3 + y + 1` has its coefficients in `GF(2)`, so each limb of a product is a sum of
+ //! products of limbs, in `K`: the table proves the product by three identities of degree 2 over `K`
+-//! (`tables::ClassTable::identities`), and its clock circuit computes the limbs' addresses ([`Ext::clock_circuit`]).
++//! (`tables::ClassTable::identities`), and its clock circuit computes the carry masks for the limbs' addresses ([`Ext::clock_circuit`]).
+ 
+ use crate::tables::Clock;
+-use flock::circuit::{Builder, Circuit, Wire};
++use flock::circuit::{Circuit, Wire};
+ use primitives::field::F192;
+ 
+ /// One extension-field instance: `extmul`, `extmac`, `extmulk` or `extmack`, on `rd, rs1, rs2`.
+@@ -88,12 +88,10 @@ impl Ext {
+         }
+     }
+ 
+-    /// The bus address of limb `k`: the register number zero for a limb read from `x0`.
+-    pub const fn bus_address(pointers: [u64; 3], flags: u64, k: usize) -> u64 {
+-        match Self::limb(pointers, flags, k) {
+-            Limb::Zero => 0,
+-            Limb::Memory(address) => address,
+-        }
++    /// The carry mask for an offset limb. XOR with its pointer recovers the wrapping address.
++    pub(crate) const fn carry_mask(pointers: [u64; 3], k: usize) -> u64 {
++        let pointer = pointers[k / 3];
++        pointer ^ pointer.wrapping_add(8 * (k % 3) as u64)
+     }
+ 
+     /// `c`'s limbs after the instruction.
+@@ -110,128 +108,58 @@ impl Ext {
+         [c.c0, c.c1, c.c2]
+     }
+ 
+-    /// The table's clock circuit: the clock circuit of its twelve accesses, which also splits the flags into their
+-    /// two bits and computes the bus addresses of the limbs that are no pointer.
+-    ///
+-    /// ```text
+-    ///     inputs    ts, prev_0 .. prev_11, v1, v2, vd, flags
+-    ///     outputs   step, accumulate, base, then the addresses of limbs 1, 2, 4, 5, 7 and 8
+-    /// ```
+-    ///
+-    /// `accumulate` and `base` are the flags' bits 0 and 1, each a whole port, so each is a 0 or 1 field element.
+-    ///
+-    /// The addresses are `p + 8` and `p + 16` for each pointer, by incrementers, `b`'s gated off to zero, the
+-    /// register number of `x0`, for a base-field `b`. A pointer off its word leaves its low bits in every limb's
+-    /// address, which then names no cell.
++    /// The ordered clock, plus one carry-mask output for each offset limb.
+     pub fn clock_circuit(slots: &[u32]) -> Circuit {
+-        let ports = [1, 1]
+-            .into_iter()
+-            .chain([64; Self::OFFSET_LIMBS.len()])
+-            .collect::<Vec<_>>();
+-        let mut c = Clock::builder(slots, &[64, 64, 64, 2], &ports);
+-        let first = 1 + slots.len();
+-        let [a, b, d] = [0, 1, 2].map(|i| c.input::<64>(first + i));
+-        let flags = c.input::<2>(first + 3);
+-        let (accumulate, base) = (flags[0], flags[1]);
+-        c.output(1, 0, accumulate);
+-        c.output(2, 0, base);
+-        let not_base = c.not(base);
+-        for (i, pointer) in [a, b, d].iter().enumerate() {
++        let mut c = Clock::builder(slots, &[64; 3], &[64; Self::OFFSET_LIMBS.len()]);
++        for i in 0..3 {
++            let pointer = c.input::<64>(1 + slots.len() + i);
+             for (j, bit) in [3, 4].into_iter().enumerate() {
+-                let port = 3 + 2 * i + j;
+-                for (k, wire) in increment(&mut c, pointer, bit).into_iter().enumerate() {
+-                    if i == 1 {
+-                        c.and_output(port, k, not_base, wire);
+-                    } else {
+-                        c.output(port, k, wire);
+-                    }
++                let port = 1 + 2 * i + j;
++                c.output(port, bit, Wire::ONE);
++                let mut carry = pointer[bit];
++                c.output(port, bit + 1, carry);
++                for (k, &p) in pointer.iter().enumerate().take(63).skip(bit + 1) {
++                    carry = c.and_output(port, k + 1, p, carry);
+                 }
+             }
+         }
+         c.finish()
+     }
+ 
+-    /// One instance of [`Self::clock_circuit`]'s witness by word arithmetic: what the walk of its gate list writes,
+-    /// into zeroed buffers, from its input words (`ts`, each access's previous timestamp, `v1`, `v2`, `vd`, `flags`).
+-    ///
+-    /// The clock's words and products are [`Clock::witness`]'s; its own ports and products, `n` being the accesses:
+-    ///
+-    /// ```text
+-    ///     words n + 1 ..= n + 3   v1, v2, vd     z = A·z = the word,              B·z = all ones
+-    ///     word n + 4              flags          z = A·z = its two bits,          B·z = 0b11
+-    ///     word n + 5              step           the clock's
+-    ///     words n + 6, n + 7      accumulate, base, copies of the flag bits:  z = A·z = the bit,  B·z = 1
+-    ///     words n + 8 ..= n + 13  p + 8, p + 16 for p = v1, v2, vd: copies,   z = A·z = the sum,  B·z = all ones,
+-    ///                             but v2's products:                          A·z = !base on every bit,  B·z = the sum
+-    ///     then                    products       after the clock's, the same order: each incrementer's carries
+-    /// ```
+-    ///
+-    /// Adding `2^bit` to `p` carries `c_i = p_bit & .. & p_{i-1}` into bit `i > bit`, so the products of bits
+-    /// `bit + 1 ..= 62` are `A·z = p_i`, `B·z = c_i`, and the carries are those of the native sum.
++    /// The word witness for the ordered clock and the carry masks.
+     pub fn clock_witness(slots: &[u32], inputs: &[u64], z: &mut [u64], az: &mut [u64], bz: &mut [u64]) {
+-        const BITS: [u32; 2] = [3, 4];
+         let n = slots.len();
+-        let [pointers @ .., flags]: [u64; 4] = inputs[n + 1..].try_into().expect("the clock's inputs, then four");
+-        let base = flags >> 1 & 1;
+-        let sums = pointers.map(|p| BITS.map(|bit| p.wrapping_add(1 << bit)));
+-        let tables = [&mut *z, &mut *az, &mut *bz];
++        let pointers: [u64; 3] = inputs[n + 1..]
++            .try_into()
++            .expect("the clock's inputs, then three pointers");
+         Clock::witness_with(
+             slots,
+             inputs[0],
+             &inputs[1..=n],
+-            [4, 2 + Self::OFFSET_LIMBS.len()],
+-            tables,
+-            |products| {
+-                for (&p, sums) in pointers.iter().zip(&sums) {
+-                    for (bit, sum) in BITS.into_iter().zip(sums) {
+-                        let carries = sum ^ p ^ 1 << bit;
+-                        let rows = 62 - bit;
+-                        let run = (1 << rows) - 1;
+-                        products.push(p >> (bit + 1) & run, carries >> (bit + 1) & run, rows);
+-                    }
+-                }
+-            },
++            [3, Self::OFFSET_LIMBS.len()],
++            [&mut *z, &mut *az, &mut *bz],
++            |_| {},
+         );
+-        for (k, &p) in pointers.iter().enumerate() {
+-            (z[n + 1 + k], az[n + 1 + k], bz[n + 1 + k]) = (p, p, !0);
++        for (i, &p) in pointers.iter().enumerate() {
++            (z[n + 1 + i], az[n + 1 + i], bz[n + 1 + i]) = (p, p, !0);
+         }
+-        (z[n + 4], az[n + 4], bz[n + 4]) = (flags & 3, flags & 3, 3);
+-        (z[n + 6], az[n + 6], bz[n + 6]) = (flags & 1, flags & 1, 1);
+-        (z[n + 7], az[n + 7], bz[n + 7]) = (base, base, 1);
+-        let not_base = base.wrapping_sub(1);
+-        for (k, &sum) in sums.as_flattened().iter().enumerate() {
+-            let w = n + 8 + k;
+-            (z[w], az[w], bz[w]) = if k / 2 == 1 {
+-                (not_base & sum, not_base, sum)
+-            } else {
+-                (sum, sum, !0)
+-            };
++        for (i, k) in Self::OFFSET_LIMBS.into_iter().enumerate() {
++            let bit = if k % 3 == 1 { 3 } else { 4 };
++            let copies = 3 << bit;
++            let products = !0 << (bit + 2);
++            let mask = Self::carry_mask(pointers, k);
++            let p = pointers[k / 3];
++            let w = n + 5 + i;
++            // The first two bits copy 1 and p[bit]; every later bit is p[k-1] times the preceding carry.
++            (z[w], az[w], bz[w]) = (
++                mask,
++                (mask & copies) | ((p << 1) & products),
++                copies | ((mask << 1) & products),
++            );
+         }
+     }
+ }
+ 
+-/// `x + 2^bit` modulo `2^64`.
+-///
+-/// The carry enters at `bit` and ripples up, one product per position past it.
+-///
+-/// ```text
+-///     sum_i     = x_i ^ carry_i
+-///     carry_i+1 = x_i & carry_i        carry_bit = 1, so carry_bit+1 = x_bit is free
+-/// ```
+-fn increment(c: &mut Builder, x: &[Wire; 64], bit: usize) -> [Wire; 64] {
+-    let mut out = *x;
+-    let mut carry = Wire::ONE;
+-    for (i, wire) in out.iter_mut().enumerate().skip(bit) {
+-        let sum = c.xor(*wire, carry);
+-        // The carry out of the top position falls off the modulus.
+-        if i + 1 < 64 {
+-            carry = if i == bit { *wire } else { c.and(*wire, carry) };
+-        }
+-        *wire = sum;
+-    }
+-    out
+-}
+-
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+@@ -282,22 +210,22 @@ mod tests {
+         }
+ 
+         #[test]
+-        fn the_clock_circuit_is_its_reference(
++        fn the_clock_addresses_wrap_and_preserve_alignment(
+             pointers in proptest::array::uniform3(edge_word()),
+-            flags in proptest::sample::select(Ext::LEGAL),
+         ) {
+-            // Invariant: past the step, the outputs are the flags' two bits and the bus addresses of the limbs that
+-            // are no pointer, wrapping past 2^64 and zero for a base-field b's high limbs.
+             let slots = crate::tables::ClassSpec::EXT.slots();
+             let circuit = Ext::clock_circuit(&slots);
+             let mut inputs = vec![0; 1 + slots.len()];
+             inputs.extend(pointers);
+-            inputs.push(flags);
+             let z = Witness::of_instance(&circuit, &inputs).z;
+-            let outputs = &z[inputs.len() + 1..inputs.len() + 3 + Ext::OFFSET_LIMBS.len()];
+-            let addresses = Ext::OFFSET_LIMBS.map(|k| Ext::bus_address(pointers, flags, k));
+-            prop_assert_eq!(&outputs[..2], &[flags & 1, flags >> 1]);
+-            prop_assert_eq!(&outputs[2..], &addresses);
++            prop_assert_eq!(circuit.useful_bits(), 1_952);
++            prop_assert_eq!(circuit.k_log(), 11);
++            for (i, k) in Ext::OFFSET_LIMBS.into_iter().enumerate() {
++                let pointer = pointers[k / 3];
++                let address = pointer ^ z[inputs.len() + 1 + i];
++                prop_assert_eq!(address, pointer.wrapping_add(8 * (k % 3) as u64));
++                prop_assert_eq!(address & 7, pointer & 7);
++            }
+         }
+     }
+ 
+diff --git a/crates/leanvm_core/src/tables/columns.rs b/crates/leanvm_core/src/tables/columns.rs
+index 30c16a2..776a1d8 100644
+--- a/crates/leanvm_core/src/tables/columns.rs
++++ b/crates/leanvm_core/src/tables/columns.rs
+@@ -92,7 +92,7 @@ impl BlockColumns {
+ 
+ /// Columns for extension-field operands, output, and computed limb locations.
+ ///
+-/// The limbs and `c`'s new limbs are committed columns, which the table's identities relate; the addresses are the
++/// The limbs and `c`'s new limbs are committed columns, which the table's identities relate; the carry masks are the
+ /// clock circuit's words.
+ #[derive(Clone, Copy)]
+ pub(super) struct LimbColumns {
+@@ -102,20 +102,15 @@ pub(super) struct LimbColumns {
+     /// First replacement value column.
+     pub(super) new: usize,
+ 
+-    /// First computed limb address column.
+-    pub(super) addresses: usize,
++    /// First limb carry-mask column.
++    pub(super) carries: usize,
+ }
+ 
+ impl LimbColumns {
+-    /// The column of limb `k`'s computed bus address: every limb but an operand's first.
+-    pub(super) fn computed(&self, k: usize) -> Option<usize> {
++    /// The carry-mask column for an offset limb.
++    pub(super) fn carry(&self, k: usize) -> Option<usize> {
+         let i = Ext::OFFSET_LIMBS.iter().position(|&j| j == k)?;
+-        Some(self.addresses + i)
+-    }
+-
+-    /// The bus address of limb `k`: the operand's pointer for its first limb, else what the clock circuit computes.
+-    pub(super) fn address(&self, k: usize, pointers: [usize; 3]) -> usize {
+-        self.computed(k).unwrap_or(pointers[k / 3])
++        Some(self.carries + i)
+     }
+ 
+     /// What the row leaves in limb `k`: `c`'s are rewritten.
+@@ -248,10 +243,9 @@ impl Columns {
+         let limbs = (spec.ram == Ram::Limbs).then(|| LimbColumns {
+             limbs: allocator.allocate(Ext::LIMBS),
+             new: allocator.allocate(3),
+-            addresses: allocator.allocate(Ext::OFFSET_LIMBS.len()),
++            carries: allocator.allocate(Ext::OFFSET_LIMBS.len()),
+         });
+-        let n_flag_bits = spec.words().filter(|w| matches!(w, Word::FlagBit(_))).count();
+-        let flag_bits = (n_flag_bits > 0).then(|| allocator.allocate(n_flag_bits));
++        let flag_bits = limbs.map(|_| allocator.allocate(2));
+         let bad = spec.words().any(|w| w == Word::Bad).then(|| allocator.allocate(1));
+         let (prev, step) = (allocator.allocate(spec.n_accesses()), allocator.allocate(1));
+         Self {
+@@ -308,8 +302,7 @@ impl Columns {
+                 _ => missing(),
+             },
+             Word::Dest => self.pointer.map_or_else(missing, |p| p.vd),
+-            Word::FlagBit(k) => self.flag_bits.map_or_else(missing, |b| b + k as usize),
+-            Word::LimbAddress(k) => self.limbs.and_then(|l| l.computed(k as usize)).unwrap_or_else(missing),
++            Word::LimbCarry(k) => self.limbs.and_then(|l| l.carry(k as usize)).unwrap_or_else(missing),
+             Word::Bad => self.bad.unwrap_or_else(missing),
+             Word::HintQ | Word::HintR => return None,
+         })
+diff --git a/crates/leanvm_core/src/tables/fill.rs b/crates/leanvm_core/src/tables/fill.rs
+index 948bdca..9130129 100644
+--- a/crates/leanvm_core/src/tables/fill.rs
++++ b/crates/leanvm_core/src/tables/fill.rs
+@@ -215,9 +215,9 @@ impl ClassTable {
+         if let Some(limbs) = c.limbs {
+             ctx.columns(out, ext, limbs.limbs, |x| x.instance.limbs.map(F64));
+             ctx.columns(out, ext, limbs.new, |x| x.c.map(F64));
+-            ctx.columns(out, ext, limbs.addresses, |x| {
++            ctx.columns(out, ext, limbs.carries, |x| {
+                 let x = &x.instance;
+-                Ext::OFFSET_LIMBS.map(|k| F64(Ext::bus_address(x.pointers, x.flags, k)))
++                Ext::OFFSET_LIMBS.map(|k| F64(Ext::carry_mask(x.pointers, k)))
+             });
+         }
+         if let Some(bits) = c.flag_bits {
+diff --git a/crates/leanvm_core/src/tables/spec.rs b/crates/leanvm_core/src/tables/spec.rs
+index 13ed67a..db535fb 100644
+--- a/crates/leanvm_core/src/tables/spec.rs
++++ b/crates/leanvm_core/src/tables/spec.rs
+@@ -339,7 +339,7 @@ impl ClassSpec {
+     ///
+     /// No class circuit: the limbs are committed columns, and the table's identities (`ClassTable::identities`) say the product.
+     ///
+-    /// The clock circuit splits the flags into their bits and computes the limbs' addresses ([`Ext::clock_circuit`]).
++    /// The clock circuit computes the limbs' carry masks; the table binds the selector bits.
+     pub const EXT: Self = Self {
+         class: Class::Ext,
+         name: "EXT",
+@@ -350,17 +350,15 @@ impl ClassSpec {
+         ram: Ram::Limbs,
+         copies: false,
+         circuit: None,
+-        clock_k_log: 12,
+-        clock_inputs: &[Word::V1, Word::V2, Word::Dest, Word::Flags],
++        clock_k_log: 11,
++        clock_inputs: &[Word::V1, Word::V2, Word::Dest],
+         clock_outputs: &[
+-            Word::FlagBit(0),
+-            Word::FlagBit(1),
+-            Word::LimbAddress(1),
+-            Word::LimbAddress(2),
+-            Word::LimbAddress(4),
+-            Word::LimbAddress(5),
+-            Word::LimbAddress(7),
+-            Word::LimbAddress(8),
++            Word::LimbCarry(1),
++            Word::LimbCarry(2),
++            Word::LimbCarry(4),
++            Word::LimbCarry(5),
++            Word::LimbCarry(7),
++            Word::LimbCarry(8),
+         ],
+     };
+ 
+diff --git a/crates/leanvm_core/src/tables/table.rs b/crates/leanvm_core/src/tables/table.rs
+index c090160..6e22e37 100644
+--- a/crates/leanvm_core/src/tables/table.rs
++++ b/crates/leanvm_core/src/tables/table.rs
+@@ -208,7 +208,10 @@ impl ClassTable {
+             Separator::Bytecode.coordinate(),
+             Col(c.pc),
+             Const(self.id.tag()),
+-            c.flags.map_or(Const(F64::ZERO), Col),
++            c.flag_bits.map_or_else(
++                || c.flags.map_or(Const(F64::ZERO), Col),
++                |bits| Coord::Sum(vec![Col(bits), Scaled(F64(2), bits + 1)]),
++            ),
+             Col(c.a1),
+             c.rs2.map_or(Const(F64::ZERO), |r| Col(r.a2)),
+             match (c.rd, c.pointer) {
+@@ -275,9 +278,9 @@ impl ClassTable {
+                 );
+             }
+         }
+-        // The limbs: each operand's first at its pointer, the others at the addresses the clock circuit computes.
++        // The limbs: each operand's first at its pointer, the others at the pointer XOR its carry mask.
+         //
+-        // A base-field `b`'s high limbs are reads of `x0`, at the address zero the clock circuit gives them, under a
++        // A base-field `b`'s high limbs are reads of `x0`, at the address the base bit gates to zero, under a
+         // separator that is a form in the bit `base`, which picks the registers over memory:
+         //
+         //     separator   memory + base·(memory + registers)
+@@ -291,7 +294,17 @@ impl ClassTable {
+                 } else {
+                     Separator::Memory.coordinate()
+                 };
+-                let addr = Col(limbs.address(k, pointers));
++                let pointer = pointers[k / 3];
++                let addr = match limbs.carry(k) {
++                    None => Col(pointer),
++                    Some(carry) if k / 3 == 1 => Coord::Sum(vec![
++                        Col(pointer),
++                        Col(carry),
++                        Coord::Prod(base, pointer),
++                        Coord::Prod(base, carry),
++                    ]),
++                    Some(carry) => Coord::Sum(vec![Col(pointer), Col(carry)]),
++                };
+                 accesses.write(sep, addr, Col(limbs.limbs + k), Col(limbs.left(k)));
+             }
+         }
+@@ -299,7 +312,7 @@ impl ClassTable {
+     }
+ 
+     /// The identities the table proves of every one of its rows, in local column indices: none for a class with a
+-    /// circuit, and for the extension-field product its three new limbs.
++    /// circuit, and for EXT the three new limbs and the Booleanity of its selector bits.
+     ///
+     /// With `d_m = sum_{i + j = m} a_i b_j`, the product's coefficient of `y^m` (products in `K`), the reduction
+     /// `y^3 = y + 1`, `y^4 = y^2 + y` has coefficients in `GF(2)`, so each new limb is a sum of `K` products:
+@@ -318,24 +331,29 @@ impl ClassTable {
+             return Vec::new();
+         };
+         let (a, b, old) = (limbs.limbs, limbs.limbs + 3, limbs.limbs + 6);
+-        (0..3)
+-            .map(|i| {
+-                let mut form = BusForm::new(self.n_committed_columns(), F192::ZERO);
+-                form.coeffs[limbs.new + i] = F192::ONE;
+-                form.prods.push((bits, old + i, F192::ONE));
+-                for (j, k) in (0..3).flat_map(|j| (0..3).map(move |k| (j, k))) {
+-                    let lands = match j + k {
+-                        3 => i < 2,
+-                        4 => i > 0,
+-                        m => m == i,
+-                    };
+-                    if lands {
+-                        form.prods.push((a + j, b + k, F192::ONE));
+-                    }
++        let product = (0..3).map(|i| {
++            let mut form = BusForm::new(self.n_committed_columns(), F192::ZERO);
++            form.coeffs[limbs.new + i] = F192::ONE;
++            form.prods.push((bits, old + i, F192::ONE));
++            for (j, k) in (0..3).flat_map(|j| (0..3).map(move |k| (j, k))) {
++                let lands = match j + k {
++                    3 => i < 2,
++                    4 => i > 0,
++                    m => m == i,
++                };
++                if lands {
++                    form.prods.push((a + j, b + k, F192::ONE));
+                 }
+-                form
+-            })
+-            .collect()
++            }
++            form
++        });
++        let boolean = (bits..bits + 2).map(|col| {
++            let mut form = BusForm::new(self.n_committed_columns(), F192::ZERO);
++            form.coeffs[col] = F192::ONE;
++            form.prods.push((col, col, F192::ONE));
++            form
++        });
++        product.chain(boolean).collect()
+     }
+ }
+ 
+@@ -382,6 +400,20 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn extension_selector_bits_are_boolean_even_when_the_selector_word_matches() {
++        let table = TableId::EXT.class_table();
++        let bits = table.cols.flag_bits.unwrap();
++        let forms = table.identities();
++        let mut row = vec![F64::ZERO; table.n_committed_columns()];
++        row[bits + 1] = F64(4);
++        row[bits] = F64(2) * row[bits + 1];
++        assert_eq!(row[bits] + F64(2) * row[bits + 1], F64::ZERO);
++        for form in &forms[3..] {
++            assert_ne!(form.eval_unreduced(&row, false).reduce(), F192::ZERO);
++        }
++    }
++
+     proptest::proptest! {
+         #[test]
+         fn the_identities_are_the_extension_product(
+@@ -404,7 +436,7 @@ mod tests {
+             row[cols.new..cols.new + 3].copy_from_slice(&Ext { flags, pointers: [0; 3], limbs }.eval().map(F64));
+             (row[bits], row[bits + 1]) = (F64(flags & 1), F64(flags >> 1));
+             let values = |row: &[F64]| table.identities().iter().map(|form| form.eval_unreduced(row, false).reduce()).collect::<Vec<_>>();
+-            proptest::prop_assert_eq!(values(&row), vec![F192::ZERO; 3]);
++            proptest::prop_assert_eq!(values(&row), vec![F192::ZERO; 5]);
+             row[cols.new + wrong].0 ^= 1 << bit;
+             let values = values(&row);
+             for (i, value) in values.into_iter().enumerate() {
+diff --git a/crates/leanvm_core/src/tables/word.rs b/crates/leanvm_core/src/tables/word.rs
+index aadf16d..9c732f3 100644
+--- a/crates/leanvm_core/src/tables/word.rs
++++ b/crates/leanvm_core/src/tables/word.rs
+@@ -37,10 +37,8 @@ pub enum Word {
+     CellNew(u8),
+     /// Destination register's value, used as an extension-field output pointer.
+     Dest,
+-    /// Bit `k` of the flags, a 0 or 1 field element: what a table with no class circuit selects with.
+-    FlagBit(u8),
+-    /// Computed bus address of an extension-field limb beyond its pointer (`Ext::bus_address`).
+-    LimbAddress(u8),
++    /// Carry mask for the address of an extension-field offset limb.
++    LimbCarry(u8),
+     /// Circuit verdict bound to a public zero in the bytecode lookup.
+     Bad,
+     /// Prover-supplied quotient magnitude, not a table column.
+@@ -90,12 +88,11 @@ impl Word {
+             Self::Cell(k) => r.cell(k as usize),
+             Self::CellNew(k) => r.cell_new(k as usize),
+             Self::Dest => ext().pointers[2],
+-            Self::FlagBit(k) => entry.flags >> k & 1,
+-            Self::LimbAddress(k) => {
++            Self::LimbCarry(k) => {
+                 // Pointer limbs have register ports; only offset limbs have computed addresses.
+                 assert!(Ext::OFFSET_LIMBS.contains(&(k as usize)), "a computed limb address");
+                 let x = ext();
+-                Ext::bus_address(x.pointers, x.flags, k as usize)
++                Ext::carry_mask(x.pointers, k as usize)
+             }
+             Self::Bad => 0,
+             Self::HintQ | Self::HintR => {
+@@ -259,9 +256,8 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn word_extension_ports_bind_pointers_flag_bits_and_limb_addresses() {
+-        // The clock circuit's words of an extension-field row: the destination pointer, the flags' two bits, and
+-        // where the limbs that are no pointer sit, b's high limbs at register zero in the base-field form.
++    fn word_extension_ports_bind_pointers_and_limb_carries() {
++        // The offset carries depend on the pointers even when base-field b routes its high limbs to x0.
+         for &flags in Ext::LEGAL {
+             for pointers in [[0x4000_0000, 0x4000_0020, 0x4000_0040], [u64::MAX - 7; 3]] {
+                 let row = row();
+@@ -282,22 +278,11 @@ mod tests {
+                     payload: Payload::Ext(&ext),
+                 };
+                 assert_eq!(Word::Dest.value(r, at(&entry, 0), &[]), pointers[2]);
+-                assert_eq!(Word::FlagBit(0).value(r, at(&entry, 0), &[]), flags & Ext::ACCUMULATE);
+-                assert_eq!(Word::FlagBit(1).value(r, at(&entry, 0), &[]), flags >> 1);
+-                for (k, p, offset) in [
+-                    (1, pointers[0], 8),
+-                    (2, pointers[0], 16),
+-                    (4, pointers[1], 8),
+-                    (5, pointers[1], 16),
+-                    (7, pointers[2], 8),
+-                    (8, pointers[2], 16),
+-                ] {
+-                    let expected = if flags & Ext::BASE != 0 && (k == 4 || k == 5) {
+-                        0
+-                    } else {
+-                        p.wrapping_add(offset)
+-                    };
+-                    assert_eq!(Word::LimbAddress(k).value(r, at(&entry, 0), &[]), expected);
++                for k in Ext::OFFSET_LIMBS {
++                    let k = k as u8;
++                    let p = pointers[k as usize / 3];
++                    let expected = p ^ p.wrapping_add(8 * (k as u64 % 3));
++                    assert_eq!(Word::LimbCarry(k).value(r, at(&entry, 0), &[]), expected);
+                 }
+                 for i in 0..12 {
+                     assert_eq!(Word::Prev(i).value(r, at(&entry, 0), &[]), 400 + u64::from(i));
+@@ -368,7 +353,7 @@ mod tests {
+             row: &row,
+             payload: Payload::Ext(&ext),
+         };
+-        Word::LimbAddress(0).value(r, at(&entry(), 0), &[]);
++        Word::LimbCarry(0).value(r, at(&entry(), 0), &[]);
+     }
+ 
+     #[test]
+diff --git a/doc/leanvm/body/05-arithmetization.tex b/doc/leanvm/body/05-arithmetization.tex
+index 5d636de..fc04694 100644
+--- a/doc/leanvm/body/05-arithmetization.tex
++++ b/doc/leanvm/body/05-arithmetization.tex
+@@ -171,7 +171,7 @@ the verifier computing the right side itself. Each summand of $F$ has individual
+ 
+ \paragraph{Producer airs.} A producer (\S\ref{sec:leafstack}) joins the batch like a table of height $2^{\kappa}$ with no constraints, its summand $\xi^{0}B^{\push}$ carrying the push side's power, against $\eq(\zeta_{<\kappa},\cdot)$, of individual degree $3$ as well; $\taumax$ is then the largest of the tables' and the producers' log heights. Its columns are its bits $\mbit{0},\dots,\mbit{\nbit-1}$ and its public columns $\pubp{0},\dots,\pubp{\nbit-1}$: the prover folds both, but at the end sends only the bits' values at $\fc_{<\kappa}$, and the verifier evaluates each $\widetilde{\pubp{k}}(\fc_{<\kappa})$ itself (\S\ref{sec:lookup}). The bits' claims are settled by ring switching against the multiplicity column (\S\ref{sec:ringswitch}).
+ 
+-\paragraph{The machine's tables.} The instruction tables of \S\ref{sec:tables} carry no constraint of their own, $\ncons{j}=0$, what a row asserts being what its circuits assert (Annex~\ref{annex:flock}), but for the last, \texttt{EXT}: its three identities, of degree two, say the extension-field product (\S\ref{sec:tab-classes}). Every other table's flushes are linear in its columns, a successor included (\S\ref{sec:tab-class}), so each is a linear table and settles at $\zeta$ (\S\ref{sec:leafstack}). The table sumcheck therefore batches \texttt{EXT}, the linear tables' register numbers and the bytecode's producer: $\nconstot=3$, the batch weights side $s$ by $\xi^{\,s-1}$, and \texttt{EXT}'s identity $i$ by $\xi^{\,\nside+i-1}$. A linear table's register numbers are the exception: the batch folds them, its summand being its forms' part on them alone, so that every table's numbers end at the table sumcheck's point. A register number is a column of its bits: the prover sends its bits' values in place of its own, which the verifier recombines, and the bits' claims are settled by ring switching against the register word that packs them (\S\ref{sec:regpack}).
++\paragraph{The machine's tables.} The instruction tables of \S\ref{sec:tables} carry no constraint of their own, $\ncons{j}=0$, what a row asserts being what its circuits assert (Annex~\ref{annex:flock}), but for the last, \texttt{EXT}: its five identities, of degree two, say the extension-field product and constrain the selector bits (\S\ref{sec:tab-classes}). Every other table's flushes are linear in its columns, a successor included (\S\ref{sec:tab-class}), so each is a linear table and settles at $\zeta$ (\S\ref{sec:leafstack}). The table sumcheck therefore batches \texttt{EXT}, the linear tables' register numbers and the bytecode's producer: $\nconstot=5$, the batch weights side $s$ by $\xi^{\,s-1}$, and \texttt{EXT}'s identity $i$ by $\xi^{\,\nside+i-1}$. A linear table's register numbers are the exception: the batch folds them, its summand being its forms' part on them alone, so that every table's numbers end at the table sumcheck's point. A register number is a column of its bits: the prover sends its bits' values in place of its own, which the verifier recombines, and the bits' claims are settled by ring switching against the register word that packs them (\S\ref{sec:regpack}).
+ 
+ \subsection{Example: proving elliptic curve multiplication}\label{sec:arith-example}
+ 
+diff --git a/doc/leanvm/body/06-bus-interactions.tex b/doc/leanvm/body/06-bus-interactions.tex
+index 1352888..6b3ec84 100644
+--- a/doc/leanvm/body/06-bus-interactions.tex
++++ b/doc/leanvm/body/06-bus-interactions.tex
+@@ -171,7 +171,7 @@ A slot of the text that holds no instruction the machine defines has the tag $0$
+ 
+ Integer addition is no low-degree operation of $\K$, and none is needed on the bus. A register's address is its number, a field of the public bytecode entry. A load's or a store's address is $\intk{\regs[\mathit{rs1}]+\mathrm{imm}}$, and computing it is the business of the row's circuit (\S\ref{sec:tables}), which also puts the misalignment bits back into the word it hands the bus: an aligned access names its cell's address, a misaligned one an address no cell has, so Theorem~\ref{thm:rwmem} refuses it with no constraint of its own. A doubleword's misalignment bits are all three low ones, so for \texttt{ld} and \texttt{sd} that word is the sum itself. The words of a \texttt{blake2s} block are at $\regs[\mathit{rs1}]\oplus8k$ by definition (\S\ref{sec:vm}), and the field sum $\intk{\regs[\mathit{rs1}]}+\intk{8k}$ is that XOR: the address is a column plus a constant.
+ 
+-The limbs of an extension-field element are at $p+8$ and $p+16$ (\S\ref{sec:vm}), integer sums with no alignment to make them XORs. \texttt{EXT} has no class circuit, so its clock circuit computes them, by incrementers (\S\ref{flock:classes}), as a load's circuit computes its address. A pointer off its word leaves its low bits in every limb's address, and a pointer near the end of memory leaves a limb outside it: either way the limb names no cell.
++The limbs of an extension-field element are at $p+8$ and $p+16$ (\S\ref{sec:vm}), integer sums with no alignment to make them XORs. \texttt{EXT} has no class circuit, so its clock circuit computes the carry masks for them (\S\ref{flock:classes}). Adding a pointer and its mask in $\K$ gives the wrapping integer sum. A pointer off its word leaves its low bits in every limb's address, and a pointer near the end of memory leaves a limb outside it: either way the limb names no cell.
+ 
+ \subsection{The index columns}\label{sec:idxcol}
+ 
+diff --git a/doc/leanvm/body/07-instruction-tables.tex b/doc/leanvm/body/07-instruction-tables.tex
+index 93fa341..c4f408f 100644
+--- a/doc/leanvm/body/07-instruction-tables.tex
++++ b/doc/leanvm/body/07-instruction-tables.tex
+@@ -9,7 +9,7 @@ Write $\acc{k}\tup{\sep,a;\,v_{\mathrm{old}}\to v_{\mathrm{new}}}$ for the acces
+ \[
+   \pull\ \tup{\sep,a,\tsprev_k,v_{\mathrm{old}}},\qquad \push\ \tup{\sep,a,\ts+\intk{k},v_{\mathrm{new}}},
+ \]
+-where $\tsprev_k$ is the access's previous timestamp, a port of the row's clock circuit, which checks \eqref{eq:order} on it. A read is written $\acc{k}\tup{\sep,a;\,v}$, for $v_{\mathrm{old}}=v_{\mathrm{new}}=v$. A table has no constraint of its own but \texttt{EXT}'s three identities: what a row asserts, its circuits assert.
++where $\tsprev_k$ is the access's previous timestamp, a port of the row's clock circuit, which checks \eqref{eq:order} on it. A read is written $\acc{k}\tup{\sep,a;\,v}$, for $v_{\mathrm{old}}=v_{\mathrm{new}}=v$. A table has no constraint of its own but \texttt{EXT}'s five identities: what a row asserts, its circuits assert.
+ 
+ \subsection{The class table}\label{sec:tab-class}
+ 
+@@ -88,18 +88,18 @@ The limbs as the row finds them, $a_0,a_1,a_2,b_0,b_1,b_2,c_0,c_1,c_2$, and the
+ \end{align*}
+ with $\mathit{sep}=\dsep{MEM}+\mathit{base}\,(\dsep{MEM}+\dsep{REG})$.
+ 
+-The clock circuit (\S\ref{sec:clock}) takes four more input ports, $v_1,v_2,v_d,\mathit{flags}$, and gives eight more output ports. The first two are the flags' bits, $\mathit{acc}$ and $\mathit{base}$, each a whole port, so each is $0$ or $1$ in $\K$. Bit $0$ accumulates: $c'=c+a\cdot b$ instead of $a\cdot b$. Bit $1$ makes $b$ a base-field element. The other six are the addresses $\mathit{addr}_1,\mathit{addr}_2,\mathit{addr}_4,\mathit{addr}_5,\mathit{addr}_7,\mathit{addr}_8$, $p+8$ and $p+16$ for each pointer $p$, which the circuit computes with incrementers (\S\ref{sec:exp}).
++The clock circuit (\S\ref{sec:clock}) takes three more input ports, $v_1,v_2,v_d$, and gives six more output ports holding the carry masks for the offset limbs. Adding one of these masks to its pointer in $\K$ gives the wrapping address. The table commits two selector bits, $\mathit{acc}$ and $\mathit{base}$, and reconstructs the decoded flags as $\mathit{acc}+\intk{2}\mathit{base}$ in the bytecode lookup. Bit $0$ accumulates: $c'=c+a\cdot b$ instead of $a\cdot b$. Bit $1$ makes $b$ a base-field element.
+ 
+-A base-field $b$ has one limb in memory. Its two high limbs are reads of $\regs[0]$: the clock circuit gates $\mathit{addr}_4$ and $\mathit{addr}_5$ to $0$, and $\mathit{base}=1$ makes $\mathit{sep}=\dsep{REG}$; otherwise $\mathit{sep}=\dsep{MEM}$. This is the one bus tuple whose separator is not a constant. It is a form of degree one in the port $\mathit{base}$, which the bytecode's flags fix. Every other access to a register is a read, or the write at the entry's $a_d$, and no entry has $a_d=0$ (\S\ref{sec:e2e-bc}), so nothing writes $\regs[0]$ and its seed's zero is what those reads return. Then $b=b_0$, and the product is $a\cdot b_0$.
++A base-field $b$ has one limb in memory. For its two high limbs, the bus multiplies each reconstructed address by $1+\mathit{base}$ and uses $\mathit{sep}$ to select registers when $\mathit{base}=1$. These accesses then read $\regs[0]$. Every other access to a register is a read, or the write at the entry's $a_d$, and no entry has $a_d=0$ (\S\ref{sec:e2e-bc}), so nothing writes $\regs[0]$ and its seed's zero is what those reads return. Then $b=b_0$, and the product is $a\cdot b_0$.
+ 
+ The identities say the product. $y^3+y+1$ has its coefficients in $\Ftwo$, so with $d_m=\sum_{i+j=m}a_ib_j$, a sum of products in $\K$, the reductions $y^3=y+1$ and $y^4=y^2+y$ give each new limb as a sum of products of columns:
+ \[
+   c'_0=\mathit{acc}\,c_0+d_0+d_3,\qquad c'_1=\mathit{acc}\,c_1+d_1+d_3+d_4,\qquad c'_2=\mathit{acc}\,c_2+d_2+d_4.
+ \]
+-The table's three constraints are the differences of the two sides, each of degree two with every coefficient one, and the table sumcheck proves that they vanish on every row, a padding row's included (\S\ref{sec:air}).
++The table constrains those three differences and the two Booleanity polynomials $\mathit{acc}^2+\mathit{acc}$ and $\mathit{base}^2+\mathit{base}$. The table sumcheck proves that they vanish on every row, including padding rows (\S\ref{sec:air}).
+ 
+ The reads of $a$ and $b$ come before the rewrite of $c$, in slots. So $c$ may be $a$ or $b$.
+ 
+-A padding row multiplies zeros at the address $0$. It writes $0$ over $0$, so each of its accesses pulls the tuple it pushes, and its identities hold.
++A padding row has zero operand pointers, selector bits and limb values. Each limb access writes $0$ over $0$ at its reconstructed address. The previous and current timestamps of each pair both equal its slot, and the row's identities hold.
+ 
+-\paragraph{Sizes.} A circuit's instance occupies $2^{\kblock}$ bits: $8$ for \texttt{LD} and \texttt{SD}, $10$ for \texttt{ALU}, \texttt{LOAD}, \texttt{STORE} and \texttt{SHIFT}, $12$ for \texttt{MUL}, $13$ for \texttt{MULH} and \texttt{DIV}, and $14$ for \texttt{HASH}, \texttt{EXT} having none; $9$ for the clock circuit of a row with three accesses, every class's but \texttt{HASH}'s and \texttt{EXT}'s, $11$ for \texttt{HASH}'s eighteen, and $12$ for \texttt{EXT}'s twelve, which also computes the limbs' addresses (\S\ref{flock:classes}). Flock proves a batch of at least $2^{13}$ bits and at least eight instances, so a table has at least $2^{3}$ rows, and at least $2^{13-\kblock}$ for the smallest of its circuits: $2^{5}$ for \texttt{LD} and \texttt{SD}, $2^{3}$ for \texttt{HASH} and \texttt{EXT}, and $2^{4}$ for the others. Padding rows (\S\ref{sec:e2e-pad}) supply them.
++\paragraph{Sizes.} A circuit's instance occupies $2^{\kblock}$ bits: $8$ for \texttt{LD} and \texttt{SD}, $10$ for \texttt{ALU}, \texttt{LOAD}, \texttt{STORE} and \texttt{SHIFT}, $12$ for \texttt{MUL}, $13$ for \texttt{MULH} and \texttt{DIV}, and $14$ for \texttt{HASH}, \texttt{EXT} having none; $9$ for the clock circuit of a row with three accesses, every class's but \texttt{HASH}'s and \texttt{EXT}'s, $11$ for \texttt{HASH}'s eighteen, and $11$ for \texttt{EXT}'s twelve, which also computes the limbs' carry masks (\S\ref{flock:classes}). Flock proves a batch of at least $2^{13}$ bits and at least eight instances, so a table has at least $2^{3}$ rows, and at least $2^{13-\kblock}$ for the smallest of its circuits: $2^{5}$ for \texttt{LD} and \texttt{SD}, $2^{3}$ for \texttt{HASH} and \texttt{EXT}, and $2^{4}$ for the others. Padding rows (\S\ref{sec:e2e-pad}) supply them.
+diff --git a/doc/leanvm/body/08-end-to-end-protocol.tex b/doc/leanvm/body/08-end-to-end-protocol.tex
+index 7bdbbfc..ffc3a09 100644
+--- a/doc/leanvm/body/08-end-to-end-protocol.tex
++++ b/doc/leanvm/body/08-end-to-end-protocol.tex
+@@ -36,7 +36,7 @@ The transcript follows the duplex-sponge Fiat-Shamir transformation of Chiesa an
+ 
+ \paragraph{Interface.} A transcript has four operations. A \emph{prover message} is absorbed and written to the proof in one call, so that no message reaches the proof unbound or is bound without being sent. A \emph{public message} is absorbed and not sent. A \emph{verifier message} is squeezed. A \emph{hint} is written to the proof and never absorbed; only data a bound value authenticates may be a hint, which here means a Merkle opening against a sent root (Annex~\ref{annex:pcs}).
+ 
+-\paragraph{Session and instance.} A transcript starts from a 32-byte session identifier, which names the protocol and the relation. It is derived from a tag $t$ as the draft prescribes: the duplex is started from the 32 bytes \texttt{irtf-cfrg-fiat-shamir/session-id}, absorbs $t$ and squeezes 32 bytes. The first message is then the \emph{instance}, absorbed by both sides. For a leanVM proof the tag is \texttt{leanvm/rv64im-proof/blake2s-duplex/gf2-192/v2} followed by the program's digest, and the instance is the four output words. For a recursion proof the tag is \texttt{leanvm-tree-16} followed by the leaves' program digest, their table heights, both arities, the statement's length, the tree's semantics (whether it is a claim-set tree, and its capacity), a small tier's arity and capacity if it has one, each tier's heights and both rates; the instance is the statement's limbs, their count first. A node's reduction (\S\ref{rec:reduce}) has the tag \texttt{leanvm-tree-reduction-5} followed by its tree's session identifier, and its instance is every value its claims rest on, their count first. So every challenge depends on the protocol, the program or circuit, and the statement.
++\paragraph{Session and instance.} A transcript starts from a 32-byte session identifier, which names the protocol and the relation. It is derived from a tag $t$ as the draft prescribes: the duplex is started from the 32 bytes \texttt{irtf-cfrg-fiat-shamir/session-id}, absorbs $t$ and squeezes 32 bytes. The first message is then the \emph{instance}, absorbed by both sides. For a leanVM proof the tag is \texttt{leanvm/rv64im-proof/blake2s-duplex/gf2-192/v3} followed by the program's digest, and the instance is the four output words. For a recursion proof the tag is \texttt{leanvm-tree-17} followed by the leaves' program digest, their table heights, both arities, the statement's length, the tree's semantics (whether it is a claim-set tree, and its capacity), a small tier's arity and capacity if it has one, each tier's heights and both rates; the instance is the statement's limbs, their count first. A node's reduction (\S\ref{rec:reduce}) has the tag \texttt{leanvm-tree-reduction-5} followed by its tree's session identifier, and its instance is every value its claims rest on, their count first. So every challenge depends on the protocol, the program or circuit, and the statement.
+ 
+ \paragraph{Codecs and the proof.} Every message has one fixed-length encoding, and the sponge absorbs exactly the bytes the proof carries. An element of $\E$ is its three coordinates, lowest first, each eight little-endian bytes; a digest is its 32 bytes; a nonce is eight little-endian bytes; a list whose length varies is its length as eight little-endian bytes, then its items. Every absorbed encoding is therefore a whole number of 64-bit words, which is how the rows absorb it. A verifier message in $\E$ is 24 squeezed bytes read the same way: the map is a bijection, so the challenge is uniform with no bias. A query index of a tree of $2^d$ leaves is $d$ bits of such a challenge, uniform for the same reason. The proof is the NARG string, the prover messages in order, then the hints, each its length as four little-endian bytes followed by its bytes. The verifier refuses a message it cannot read, a hint whose length runs past the end, and any byte left unread; a failed read poisons the transcript, so every later read fails too.
+ 
+@@ -74,7 +74,7 @@ The verifier's schedule is a function of the session, the instance and the messa
+ 
+ \paragraph{Why not a permutation sponge.} CO25~\cite{CO25}, SAFE~\cite{SAFE23} and its full-capacity initialization~\cite[Theorem 2]{KMM23} assume an ideal permutation, and the IRTF draft's suites are XOFs built from one. The BLAKE2s compression maps a chaining value, a block and tweaks to a shorter digest and is not invertible, so substituting it for a permutation does not meet their hypotheses; spongefish's own hash-based duplex is documented as heuristic. The interface, the session and instance binding, the codecs and the grinding step are the standard's; the sponge underneath is the compression mode above, whose theorem is the one cited. Ideal compression is itself an assumption on concrete BLAKE2s. Luykx, Mennink and Neves~\cite[Theorem 1]{LMN16} give a separate weakly ideal BLAKE-cipher bridge, with bound $\binom{\fsqueries}{2}/2^{512}+\binom{\fsqueries}{2}/2^{256}+\fsqueries/2^{128}$ for the mapped cipher-query budget, whose linear term cannot be dropped in that stronger model.
+ 
+-\paragraph{Compression accounting and versions.} The seed of a fixed session is a constant, which the rows take without a row. After it, an absorb run of \texttt{A} bytes followed by a squeeze run of \texttt{S} bytes costs \texttt{ceil(A/64) + ceil(S/32)} compressions; consecutive calls of one kind add none. A grinding step of $g\ge1$ bits adds its challenge's output block and one trial; its nonce joins the next absorb run. Proof envelopes are \texttt{LVMP} version 17 and \texttt{LVMT} version 19, and older formats are refused, with no legacy transcript path. The leanDA host's membership tag is \texttt{leanDA/rs-membership/v3}.
++\paragraph{Compression accounting and versions.} The seed of a fixed session is a constant, which the rows take without a row. After it, an absorb run of \texttt{A} bytes followed by a squeeze run of \texttt{S} bytes costs \texttt{ceil(A/64) + ceil(S/32)} compressions; consecutive calls of one kind add none. A grinding step of $g\ge1$ bits adds its challenge's output block and one trial; its nonce joins the next absorb run. Proof envelopes are \texttt{LVMP} version 18, \texttt{LVMZ} version 2 and \texttt{LVMT} version 20, and older formats are refused, with no legacy transcript path. The leanDA host's membership tag is \texttt{leanDA/rs-membership/v3}.
+ 
+ \subsection{The unrolled protocol}\label{sec:e2e-unrolled}
+ 
+@@ -115,9 +115,9 @@ The Fiat-Shamir transcript starts from the program's session and the output (\S\
+ \item \textbf{Verifier.} Evaluates each such table's form $B^{s}_j$ at those values, its register numbers taken as zero, its share of side $s$ short of the numbers' part, and takes it off what the tables owe (\S\ref{sec:leafstack}).
+ \end{enumerate}
+ 
+-\paragraph{Table sumcheck.} One run proves what is left of the bus, \texttt{EXT}'s share, the linear tables' register numbers' part and the producer's (\S\ref{sec:air}), and \texttt{EXT}'s three identities, the only constraints a table has (\S\ref{sec:tab-classes}).
++\paragraph{Table sumcheck.} One run proves what is left of the bus, \texttt{EXT}'s share, the linear tables' register numbers' part and the producer's (\S\ref{sec:air}), and \texttt{EXT}'s five identities, the only constraints a table has (\S\ref{sec:tab-classes}).
+ \begin{enumerate}
+-\item \textbf{Verifier.} Samples and sends the batch challenge $\xi\in\E$. Its first $\nside=2$ powers weight the bus forms, one per side and shared by every table and the producer, and the next three, $\xi^{2}$ to $\xi^{4}$, \texttt{EXT}'s identities, whose sums are zero, so the target is the bus's alone. It draws no point: the batch runs at the bus point, $T_j$ tested at $\zeta_{<\tau_j}$ and a producer of $2^{\kappa}$ entries at $\zeta_{<\kappa}$.
++\item \textbf{Verifier.} Samples and sends the batch challenge $\xi\in\E$. Its first $\nside=2$ powers weight the bus forms, one per side and shared by every table and the producer, and the next five, $\xi^{2}$ to $\xi^{6}$, \texttt{EXT}'s identities, whose sums are zero, so the target is the bus's alone. It draws no point: the batch runs at the bus point, $T_j$ tested at $\zeta_{<\tau_j}$ and a producer of $2^{\kappa}$ entries at $\zeta_{<\kappa}$.
+ \item \textbf{Prover \& Verifier.} Run the sumcheck over the eleven tables, a linear table's forms restricted to its register numbers, and then the bytecode's producer, $\taumax$ rounds, $\taumax$ the largest of their log heights, each joining at round $\taumax$ minus its own, against the target the verifier derived from the two leaf claims. Its summand has individual degree three and the round check pins one of the four coefficients (\S\ref{sec:prelim}), so a round costs three $\E$-elements.
+ \item \textbf{Prover \& Verifier.} The prover sends one value per column of \texttt{EXT} and per register number of a linear table, but for a register number its bits' values (\S\ref{sec:regpack}), and each producer's bit values $\widetilde{\mbit{k}}(\fc_{<\kappa})$, $k<\nbit$; the verifier computes each producer's public columns $\widetilde{\pubp{k}}(\fc_{<\kappa})$ itself (\S\ref{sec:lookup}). It rebuilds each $B^{s}_j$ and \texttt{EXT}'s identities from them and checks that they reproduce the sumcheck's final value; \texttt{EXT}'s column values then enter the claim pool at $\fc_{<\tau_j}$. A circuit's ports are columns of its table but live in $\qcls{j}$ or $\qclk{j}$, so their claims route there (\S\ref{sec:tab-class}); a producer's bits are slices of its multiplicity column, and a table's register numbers' bits slices of the register word that packs them, so their claims go to ring switching (below).
+ \end{enumerate}
+diff --git a/doc/leanvm/body/c-flock-protocol.tex b/doc/leanvm/body/c-flock-protocol.tex
+index e8d003a..3306c08 100644
+--- a/doc/leanvm/body/c-flock-protocol.tex
++++ b/doc/leanvm/body/c-flock-protocol.tex
+@@ -294,11 +294,11 @@ Circuit & ports (in $\to$ out) & $\kblock$ & $\jconst$ & $\wedge$ wires & positi
+ \hline
+ clock, three accesses & $4\to1$ & $9$ & $320$ & $154$ & $440$\\
+ clock, \texttt{HASH}'s eighteen & $19\to1$ & $11$ & $1{,}280$ & $754$ & $2{,}000$\\
+-clock, \texttt{EXT}'s twelve & $17\to9$ & $12$ & $1{,}664$ & $993$ & $2{,}495$\\
++clock, \texttt{EXT}'s twelve & $16\to7$ & $11$ & $1{,}472$ & $865$ & $1{,}952$\\
+ \hline
+ \end{tabular}
+ \end{center}
+-A clock circuit's $\wedge$ wires include the $35$ carries placed at its output's positions (\S\ref{sec:clock}), which use none past $\jconst$, and \texttt{EXT}'s the $128$ that gate $b$'s addresses (below); the load tables' and the store tables' clock circuits make one fewer, their slots being $0,2,3$ and $0,1,2$ rather than $0,1,3$. \texttt{LD} and \texttt{SD} share one circuit, the adder of their address, whose $256$ positions fill $\kblock=8$ exactly. \texttt{ALU}'s indirect jump takes $64$ $\wedge$ wires, its flag times each bit of the sum XOR $\pc^{+}$, which make its output $\pc^{+}$ and are added to $\Delta$ but for bit $0$; its last $64$ are its jump, the decision times each bit of that offset, each placed at its output's position. \texttt{LOAD} and \texttt{STORE} make no gate for a width of $8$ bytes, which is \texttt{LD}'s and \texttt{SD}'s: their two width bits are never both set, so ``at least $2$ bytes'' is the XOR of the two; bit $2$ of their bus address is an empty position; a load shifts only the low half of the cell into place, and a store only the low half of $v_2$.
++A clock circuit's $\wedge$ wires include the $35$ carries placed at its output's positions (\S\ref{sec:clock}), which use none past $\jconst$, and \texttt{EXT}'s the $351$ address carries placed at its output's positions (below); the load tables' and the store tables' clock circuits make one fewer, their slots being $0,2,3$ and $0,1,2$ rather than $0,1,3$. \texttt{LD} and \texttt{SD} share one circuit, the adder of their address, whose $256$ positions fill $\kblock=8$ exactly. \texttt{ALU}'s indirect jump takes $64$ $\wedge$ wires, its flag times each bit of the sum XOR $\pc^{+}$, which make its output $\pc^{+}$ and are added to $\Delta$ but for bit $0$; its last $64$ are its jump, the decision times each bit of that offset, each placed at its output's position. \texttt{LOAD} and \texttt{STORE} make no gate for a width of $8$ bytes, which is \texttt{LD}'s and \texttt{SD}'s: their two width bits are never both set, so ``at least $2$ bytes'' is the XOR of the two; bit $2$ of their bus address is an empty position; a load shifts only the low half of the cell into place, and a store only the low half of $v_2$.
+ What the two verifiers and the prover have to agree on is this layout and the order the $\wedge$ wires are made in, which fixes every position; the order of the $\oplus$ wires is free, since they are substituted away.
+ 
+ \paragraph{Addition.} A ripple-carry adder over $n$ bits ($n=64$, or $32$ in the compression). With $c_0=0$, the carry into position $i+1$ is the majority of $a_i,b_i,c_i$,
+@@ -315,13 +315,7 @@ whose right side is a sum of rows of bits each affine in the inputs. Its column
+ 
+ Carry-save steps then compress the rows. A step replaces three rows by their sum row, the position-wise $\oplus$, and their carry row, the position-wise majority shifted up one place: a majority costs one product where at least two of the three rows have a bit, except that where exactly two do and the carry row is still free at that position, one of the two bits moves into it for nothing. Each step takes the three rows that end lowest. After $64$ steps two rows remain, and the adder above finishes. The low word of the product keeps $64$ positions of every row and drops the carry out of the top one, which is \texttt{MUL}'s $2{,}175$ products; the high word keeps all $128$, which is \texttt{MULH}'s, its signed forms correcting the product of the operands' magnitudes. \texttt{DIV} multiplies the divisor by the hinted quotient the same way and adds the remainder.
+ 
+-\paragraph{The extension-field clock circuit.} \texttt{EXT} has no class circuit (\S\ref{sec:tab-classes}), so what its row needs that is Boolean its clock circuit computes, past the clock's own ports and products: four more input ports, $v_1,v_2,v_d,\mathit{flags}$, and eight more output ports, made in this order.
+-
+-\emph{The flags.} Their bits $0$ and $1$ are copied to two output ports, $\mathit{acc}$ and $\mathit{base}$, at no product.
+-
+-\emph{The addresses.} $p+8$ and $p+16$ for each of the three pointers, $v_1$'s, then $v_2$'s, then $v_d$'s, by incrementers: $x+2^{t}$ modulo $2^{64}$ keeps $x$'s bits below $t$, and from position $t$ up has the sum bit $x_i\oplus c_i$ and the carry $c_{i+1}=x_i\,c_i$, with $c_t=1$, so $c_{t+1}=x_t$ is free and the carry out of the top position falls off the modulus. That is $59$ products for $t=3$ and $58$ for $t=4$, $117$ per pointer, $351$ in all.
+-
+-\emph{The base field.} A base-field $b$ gates $b_1$'s and $b_2$'s addresses to zero: each of their bits is the product of $\neg\mathit{base}$ and the incremented bit, committed at the port's position, $128$ in all.
++\paragraph{The extension-field clock circuit.} \texttt{EXT} has no class circuit (\S\ref{sec:tab-classes}). Its clock circuit keeps the twelve access slots and takes three more input ports, $v_1,v_2,v_d$. It gives two carry-mask words per pointer in that order, for adding $2^3$ then $2^4$. For adding $2^t$ modulo $2^{64}$, the mask is zero below position $t$, has $c_t=1$, and has $c_{i+1}=p_i c_i$ for $t\le i<63$. The first carry $c_{t+1}=p_t$ is a copy. The carry out of bit $63$ falls off the modulus. XOR of the pointer with the mask yields the address with the original wrapping and alignment behavior. The $59$ and $58$ products, $351$ over all three pointers, occupy the mask ports themselves. The bus selects register zero for the high limbs of a base-field $b$ (\S\ref{sec:tab-classes}).
+ 
+ \paragraph{The compression.} \texttt{HASH} is the BLAKE2s compression itself: the ten rounds' $80$ G functions, each six $32$-bit additions on the halves of the ports' words, a three-operand addition being two of them chained, and XORs and rotations, which are free. Only the carries are products, $31$ per addition.
+ 
+diff --git a/doc/leanvm/body/e-recursion.tex b/doc/leanvm/body/e-recursion.tex
+index cb11bb7..190e07c 100644
+--- a/doc/leanvm/body/e-recursion.tex
++++ b/doc/leanvm/body/e-recursion.tex
+@@ -52,7 +52,7 @@ A recursion proof is a leanVM proof of the recursion machine's run. The stack (\
+ 
+ The rows that verify a leanVM proof are the verifier's core (\S\ref{sec:e2e}): every check that depends on the proof, which leaves claims on polynomials only the program and the VM's circuits fix. Those claims are the rows' output, as wires, and whoever holds the program and the circuits settles them later.
+ 
+-\paragraph{One verifier, two arithmetics.} The core is written once over an arithmetic of $\E$ and a transcript. Natively an element is a value, a read takes the next message of the proof, and a failed equality refuses the proof. In rows an element is a wire, a read is a free wire that a hash row absorbs into the transcript, a product $a\cdot b+d$ is an \textsf{EMUL} row and $a\cdot k+d$ with a constant $k\in\K$ an \textsf{EXK} row, and an equality merges two wires, which the copy cycles of Lemma~\ref{lem:rec-cycles} enforce. The bus's GKR (\S\ref{sec:gkr}), its decomposition into column claims (\S\ref{sec:leafstack}), the table sumcheck (\S\ref{sec:air}), whose final value is rebuilt from the bus forms and \texttt{EXT}'s three identities (\S\ref{sec:tab-classes}), and the program's claim are this shared code, so the rows check what the native verifier checks by construction. The Flock reductions and the opening are written for the rows alone, and tests hold them to the native verifier claim for claim.
++\paragraph{One verifier, two arithmetics.} The core is written once over an arithmetic of $\E$ and a transcript. Natively an element is a value, a read takes the next message of the proof, and a failed equality refuses the proof. In rows an element is a wire, a read is a free wire that a hash row absorbs into the transcript, a product $a\cdot b+d$ is an \textsf{EMUL} row and $a\cdot k+d$ with a constant $k\in\K$ an \textsf{EXK} row, and an equality merges two wires, which the copy cycles of Lemma~\ref{lem:rec-cycles} enforce. The bus's GKR (\S\ref{sec:gkr}), its decomposition into column claims (\S\ref{sec:leafstack}), the table sumcheck (\S\ref{sec:air}), whose final value is rebuilt from the bus forms and \texttt{EXT}'s five identities (\S\ref{sec:tab-classes}), and the program's claim are this shared code, so the rows check what the native verifier checks by construction. The Flock reductions and the opening are written for the rows alone, and tests hold them to the native verifier claim for claim.
+ 
+ \paragraph{Why the rows never depend on values.} The arithmetic exposes no value to the code above it, so no branch can follow one: a check is an equality, never a test. Where the rows need a value of their own (a hint, the bits of a word), the prover computes it and the rows constrain it. The verifier builds the same rows from the shape of what is verified (the program, each table's height and the rate) with zeros in place of the proof, so the circuit a prover proves is the one a verifier rebuilds.
+ 

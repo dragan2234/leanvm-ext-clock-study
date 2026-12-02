@@ -1,0 +1,83 @@
+diff --git a/crates/leanvm_core/src/tables/table.rs b/crates/leanvm_core/src/tables/table.rs
+index 51f7a3b..6e22e37 100644
+--- a/crates/leanvm_core/src/tables/table.rs
++++ b/crates/leanvm_core/src/tables/table.rs
+@@ -208,11 +208,10 @@ impl ClassTable {
+             Separator::Bytecode.coordinate(),
+             Col(c.pc),
+             Const(self.id.tag()),
+-            if let Some(bits) = c.flag_bits {
+-                Coord::Sum(vec![Col(bits), Scaled(F64(2), bits + 1)])
+-            } else {
+-                c.flags.map_or(Const(F64::ZERO), Col)
+-            },
++            c.flag_bits.map_or_else(
++                || c.flags.map_or(Const(F64::ZERO), Col),
++                |bits| Coord::Sum(vec![Col(bits), Scaled(F64(2), bits + 1)]),
++            ),
+             Col(c.a1),
+             c.rs2.map_or(Const(F64::ZERO), |r| Col(r.a2)),
+             match (c.rd, c.pointer) {
+diff --git a/doc/leanvm/body/05-arithmetization.tex b/doc/leanvm/body/05-arithmetization.tex
+index 5d636de..fc04694 100644
+--- a/doc/leanvm/body/05-arithmetization.tex
++++ b/doc/leanvm/body/05-arithmetization.tex
+@@ -171,7 +171,7 @@ the verifier computing the right side itself. Each summand of $F$ has individual
+ 
+ \paragraph{Producer airs.} A producer (\S\ref{sec:leafstack}) joins the batch like a table of height $2^{\kappa}$ with no constraints, its summand $\xi^{0}B^{\push}$ carrying the push side's power, against $\eq(\zeta_{<\kappa},\cdot)$, of individual degree $3$ as well; $\taumax$ is then the largest of the tables' and the producers' log heights. Its columns are its bits $\mbit{0},\dots,\mbit{\nbit-1}$ and its public columns $\pubp{0},\dots,\pubp{\nbit-1}$: the prover folds both, but at the end sends only the bits' values at $\fc_{<\kappa}$, and the verifier evaluates each $\widetilde{\pubp{k}}(\fc_{<\kappa})$ itself (\S\ref{sec:lookup}). The bits' claims are settled by ring switching against the multiplicity column (\S\ref{sec:ringswitch}).
+ 
+-\paragraph{The machine's tables.} The instruction tables of \S\ref{sec:tables} carry no constraint of their own, $\ncons{j}=0$, what a row asserts being what its circuits assert (Annex~\ref{annex:flock}), but for the last, \texttt{EXT}: its three identities, of degree two, say the extension-field product (\S\ref{sec:tab-classes}). Every other table's flushes are linear in its columns, a successor included (\S\ref{sec:tab-class}), so each is a linear table and settles at $\zeta$ (\S\ref{sec:leafstack}). The table sumcheck therefore batches \texttt{EXT}, the linear tables' register numbers and the bytecode's producer: $\nconstot=3$, the batch weights side $s$ by $\xi^{\,s-1}$, and \texttt{EXT}'s identity $i$ by $\xi^{\,\nside+i-1}$. A linear table's register numbers are the exception: the batch folds them, its summand being its forms' part on them alone, so that every table's numbers end at the table sumcheck's point. A register number is a column of its bits: the prover sends its bits' values in place of its own, which the verifier recombines, and the bits' claims are settled by ring switching against the register word that packs them (\S\ref{sec:regpack}).
++\paragraph{The machine's tables.} The instruction tables of \S\ref{sec:tables} carry no constraint of their own, $\ncons{j}=0$, what a row asserts being what its circuits assert (Annex~\ref{annex:flock}), but for the last, \texttt{EXT}: its five identities, of degree two, say the extension-field product and constrain the selector bits (\S\ref{sec:tab-classes}). Every other table's flushes are linear in its columns, a successor included (\S\ref{sec:tab-class}), so each is a linear table and settles at $\zeta$ (\S\ref{sec:leafstack}). The table sumcheck therefore batches \texttt{EXT}, the linear tables' register numbers and the bytecode's producer: $\nconstot=5$, the batch weights side $s$ by $\xi^{\,s-1}$, and \texttt{EXT}'s identity $i$ by $\xi^{\,\nside+i-1}$. A linear table's register numbers are the exception: the batch folds them, its summand being its forms' part on them alone, so that every table's numbers end at the table sumcheck's point. A register number is a column of its bits: the prover sends its bits' values in place of its own, which the verifier recombines, and the bits' claims are settled by ring switching against the register word that packs them (\S\ref{sec:regpack}).
+ 
+ \subsection{Example: proving elliptic curve multiplication}\label{sec:arith-example}
+ 
+diff --git a/doc/leanvm/body/07-instruction-tables.tex b/doc/leanvm/body/07-instruction-tables.tex
+index c378df7..c4f408f 100644
+--- a/doc/leanvm/body/07-instruction-tables.tex
++++ b/doc/leanvm/body/07-instruction-tables.tex
+@@ -9,7 +9,7 @@ Write $\acc{k}\tup{\sep,a;\,v_{\mathrm{old}}\to v_{\mathrm{new}}}$ for the acces
+ \[
+   \pull\ \tup{\sep,a,\tsprev_k,v_{\mathrm{old}}},\qquad \push\ \tup{\sep,a,\ts+\intk{k},v_{\mathrm{new}}},
+ \]
+-where $\tsprev_k$ is the access's previous timestamp, a port of the row's clock circuit, which checks \eqref{eq:order} on it. A read is written $\acc{k}\tup{\sep,a;\,v}$, for $v_{\mathrm{old}}=v_{\mathrm{new}}=v$. A table has no constraint of its own but \texttt{EXT}'s three identities: what a row asserts, its circuits assert.
++where $\tsprev_k$ is the access's previous timestamp, a port of the row's clock circuit, which checks \eqref{eq:order} on it. A read is written $\acc{k}\tup{\sep,a;\,v}$, for $v_{\mathrm{old}}=v_{\mathrm{new}}=v$. A table has no constraint of its own but \texttt{EXT}'s five identities: what a row asserts, its circuits assert.
+ 
+ \subsection{The class table}\label{sec:tab-class}
+ 
+@@ -100,6 +100,6 @@ The table constrains those three differences and the two Booleanity polynomials
+ 
+ The reads of $a$ and $b$ come before the rewrite of $c$, in slots. So $c$ may be $a$ or $b$.
+ 
+-A padding row multiplies zeros at the address $0$. It writes $0$ over $0$, so each of its accesses pulls the tuple it pushes, and its identities hold.
++A padding row has zero operand pointers, selector bits and limb values. Each limb access writes $0$ over $0$ at its reconstructed address. The previous and current timestamps of each pair both equal its slot, and the row's identities hold.
+ 
+ \paragraph{Sizes.} A circuit's instance occupies $2^{\kblock}$ bits: $8$ for \texttt{LD} and \texttt{SD}, $10$ for \texttt{ALU}, \texttt{LOAD}, \texttt{STORE} and \texttt{SHIFT}, $12$ for \texttt{MUL}, $13$ for \texttt{MULH} and \texttt{DIV}, and $14$ for \texttt{HASH}, \texttt{EXT} having none; $9$ for the clock circuit of a row with three accesses, every class's but \texttt{HASH}'s and \texttt{EXT}'s, $11$ for \texttt{HASH}'s eighteen, and $11$ for \texttt{EXT}'s twelve, which also computes the limbs' carry masks (\S\ref{flock:classes}). Flock proves a batch of at least $2^{13}$ bits and at least eight instances, so a table has at least $2^{3}$ rows, and at least $2^{13-\kblock}$ for the smallest of its circuits: $2^{5}$ for \texttt{LD} and \texttt{SD}, $2^{3}$ for \texttt{HASH} and \texttt{EXT}, and $2^{4}$ for the others. Padding rows (\S\ref{sec:e2e-pad}) supply them.
+diff --git a/doc/leanvm/body/08-end-to-end-protocol.tex b/doc/leanvm/body/08-end-to-end-protocol.tex
+index 6f0c736..ffc3a09 100644
+--- a/doc/leanvm/body/08-end-to-end-protocol.tex
++++ b/doc/leanvm/body/08-end-to-end-protocol.tex
+@@ -115,9 +115,9 @@ The Fiat-Shamir transcript starts from the program's session and the output (\S\
+ \item \textbf{Verifier.} Evaluates each such table's form $B^{s}_j$ at those values, its register numbers taken as zero, its share of side $s$ short of the numbers' part, and takes it off what the tables owe (\S\ref{sec:leafstack}).
+ \end{enumerate}
+ 
+-\paragraph{Table sumcheck.} One run proves what is left of the bus, \texttt{EXT}'s share, the linear tables' register numbers' part and the producer's (\S\ref{sec:air}), and \texttt{EXT}'s three identities, the only constraints a table has (\S\ref{sec:tab-classes}).
++\paragraph{Table sumcheck.} One run proves what is left of the bus, \texttt{EXT}'s share, the linear tables' register numbers' part and the producer's (\S\ref{sec:air}), and \texttt{EXT}'s five identities, the only constraints a table has (\S\ref{sec:tab-classes}).
+ \begin{enumerate}
+-\item \textbf{Verifier.} Samples and sends the batch challenge $\xi\in\E$. Its first $\nside=2$ powers weight the bus forms, one per side and shared by every table and the producer, and the next three, $\xi^{2}$ to $\xi^{4}$, \texttt{EXT}'s identities, whose sums are zero, so the target is the bus's alone. It draws no point: the batch runs at the bus point, $T_j$ tested at $\zeta_{<\tau_j}$ and a producer of $2^{\kappa}$ entries at $\zeta_{<\kappa}$.
++\item \textbf{Verifier.} Samples and sends the batch challenge $\xi\in\E$. Its first $\nside=2$ powers weight the bus forms, one per side and shared by every table and the producer, and the next five, $\xi^{2}$ to $\xi^{6}$, \texttt{EXT}'s identities, whose sums are zero, so the target is the bus's alone. It draws no point: the batch runs at the bus point, $T_j$ tested at $\zeta_{<\tau_j}$ and a producer of $2^{\kappa}$ entries at $\zeta_{<\kappa}$.
+ \item \textbf{Prover \& Verifier.} Run the sumcheck over the eleven tables, a linear table's forms restricted to its register numbers, and then the bytecode's producer, $\taumax$ rounds, $\taumax$ the largest of their log heights, each joining at round $\taumax$ minus its own, against the target the verifier derived from the two leaf claims. Its summand has individual degree three and the round check pins one of the four coefficients (\S\ref{sec:prelim}), so a round costs three $\E$-elements.
+ \item \textbf{Prover \& Verifier.} The prover sends one value per column of \texttt{EXT} and per register number of a linear table, but for a register number its bits' values (\S\ref{sec:regpack}), and each producer's bit values $\widetilde{\mbit{k}}(\fc_{<\kappa})$, $k<\nbit$; the verifier computes each producer's public columns $\widetilde{\pubp{k}}(\fc_{<\kappa})$ itself (\S\ref{sec:lookup}). It rebuilds each $B^{s}_j$ and \texttt{EXT}'s identities from them and checks that they reproduce the sumcheck's final value; \texttt{EXT}'s column values then enter the claim pool at $\fc_{<\tau_j}$. A circuit's ports are columns of its table but live in $\qcls{j}$ or $\qclk{j}$, so their claims route there (\S\ref{sec:tab-class}); a producer's bits are slices of its multiplicity column, and a table's register numbers' bits slices of the register word that packs them, so their claims go to ring switching (below).
+ \end{enumerate}
+diff --git a/doc/leanvm/body/e-recursion.tex b/doc/leanvm/body/e-recursion.tex
+index cb11bb7..190e07c 100644
+--- a/doc/leanvm/body/e-recursion.tex
++++ b/doc/leanvm/body/e-recursion.tex
+@@ -52,7 +52,7 @@ A recursion proof is a leanVM proof of the recursion machine's run. The stack (\
+ 
+ The rows that verify a leanVM proof are the verifier's core (\S\ref{sec:e2e}): every check that depends on the proof, which leaves claims on polynomials only the program and the VM's circuits fix. Those claims are the rows' output, as wires, and whoever holds the program and the circuits settles them later.
+ 
+-\paragraph{One verifier, two arithmetics.} The core is written once over an arithmetic of $\E$ and a transcript. Natively an element is a value, a read takes the next message of the proof, and a failed equality refuses the proof. In rows an element is a wire, a read is a free wire that a hash row absorbs into the transcript, a product $a\cdot b+d$ is an \textsf{EMUL} row and $a\cdot k+d$ with a constant $k\in\K$ an \textsf{EXK} row, and an equality merges two wires, which the copy cycles of Lemma~\ref{lem:rec-cycles} enforce. The bus's GKR (\S\ref{sec:gkr}), its decomposition into column claims (\S\ref{sec:leafstack}), the table sumcheck (\S\ref{sec:air}), whose final value is rebuilt from the bus forms and \texttt{EXT}'s three identities (\S\ref{sec:tab-classes}), and the program's claim are this shared code, so the rows check what the native verifier checks by construction. The Flock reductions and the opening are written for the rows alone, and tests hold them to the native verifier claim for claim.
++\paragraph{One verifier, two arithmetics.} The core is written once over an arithmetic of $\E$ and a transcript. Natively an element is a value, a read takes the next message of the proof, and a failed equality refuses the proof. In rows an element is a wire, a read is a free wire that a hash row absorbs into the transcript, a product $a\cdot b+d$ is an \textsf{EMUL} row and $a\cdot k+d$ with a constant $k\in\K$ an \textsf{EXK} row, and an equality merges two wires, which the copy cycles of Lemma~\ref{lem:rec-cycles} enforce. The bus's GKR (\S\ref{sec:gkr}), its decomposition into column claims (\S\ref{sec:leafstack}), the table sumcheck (\S\ref{sec:air}), whose final value is rebuilt from the bus forms and \texttt{EXT}'s five identities (\S\ref{sec:tab-classes}), and the program's claim are this shared code, so the rows check what the native verifier checks by construction. The Flock reductions and the opening are written for the rows alone, and tests hold them to the native verifier claim for claim.
+ 
+ \paragraph{Why the rows never depend on values.} The arithmetic exposes no value to the code above it, so no branch can follow one: a check is an equality, never a test. Where the rows need a value of their own (a hint, the bits of a word), the prover computes it and the rows constrain it. The verifier builds the same rows from the shape of what is verified (the program, each table's height and the rate) with zeros in place of the proof, so the circuit a prover proves is the one a verifier rebuilds.
+ 

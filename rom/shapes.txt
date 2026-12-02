@@ -1,0 +1,8 @@
+shape,carry_masks,1844,11,32
+shape,carry_masks_live_port,1908,11,32
+shape,current,2495,12,64
+shape,fixed_base_accumulate,1641,11,32
+shape,fixed_carry_masks_no_rom,1824,11,32
+shape,fused_rom_ld,782,10,16
+shape,packed_flags,2014,11,32
+shape,phase2_short,2078,12,64

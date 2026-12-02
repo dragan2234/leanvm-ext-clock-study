@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+/benchmark/verification-output/
+.DS_Store

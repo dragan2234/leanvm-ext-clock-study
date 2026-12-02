@@ -1,0 +1,757 @@
+pair,side,span,entries,nanoseconds
+0,optimized,Prove/Execute program,1,35135500
+0,optimized,Prove/Build witness/Fill columns,1,9821708
+0,optimized,Prove/Build witness/Build flock witnesses/Build EXT clock,1,2209750
+0,optimized,Prove/Build witness/Build flock witnesses,1,41047958
+0,optimized,Prove/Build witness,1,51375958
+0,optimized,Prove/Commit/NTT,1,172052292
+0,optimized,Prove/Commit/Merkle,1,792
+0,optimized,Prove/Commit,1,172091250
+0,optimized,Prove/Flock reductions/Zerocheck/Round 1,1,79265875
+0,optimized,Prove/Flock reductions/Zerocheck/Rounds,1,714033584
+0,optimized,Prove/Flock reductions/Zerocheck,1,793758083
+0,optimized,Prove/Flock reductions/Lincheck/Eq table,21,190042
+0,optimized,Prove/Flock reductions/Lincheck/Fold circuit,21,1494246
+0,optimized,Prove/Flock reductions/Lincheck/Partial fold,21,68472458
+0,optimized,Prove/Flock reductions/Lincheck/Sumcheck,1,440292
+0,optimized,Prove/Flock reductions/Lincheck,1,71326917
+0,optimized,Prove/Flock reductions,1,867119292
+0,optimized,Prove/Prove bus/Bus leaves/EXT other tuples,9,2399584
+0,optimized,Prove/Prove bus/Bus leaves/EXT base pointers,6,1525459
+0,optimized,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,4149208
+0,optimized,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,1129332
+0,optimized,Prove/Prove bus/Bus leaves,1,89518166
+0,optimized,Prove/Prove bus/Bus GKR,1,36591125
+0,optimized,Prove/Prove bus/Bus decompose,1,399750
+0,optimized,Prove/Prove bus,1,131087334
+0,optimized,Prove/Prove constraints,1,16832250
+0,optimized,Prove/PCS open/Ring switch,1,63777417
+0,optimized,Prove/PCS open/Sumcheck/First pass,1,81289500
+0,optimized,Prove/PCS open/Sumcheck,23,119703788
+0,optimized,Prove/PCS open/Sumcheck/Sumcheck round,22,38373585
+0,optimized,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,13979333
+0,optimized,Prove/PCS open/Commit/NTT,4,81577791
+0,optimized,Prove/PCS open/Commit/Merkle,4,3083
+0,optimized,Prove/PCS open/Commit,4,81624542
+0,optimized,Prove/PCS open/Open,4,7368667
+0,optimized,Prove/PCS open/Induce/NTT,1,3305750
+0,optimized,Prove/PCS open/Induce,4,3946834
+0,optimized,Prove/PCS open/Introduce,4,792417
+0,optimized,Prove/PCS open/Final level/Sumcheck round,3,625
+0,optimized,Prove/PCS open/Final level,1,24958
+0,optimized,Prove/PCS open,1,282079917
+0,optimized,Prove,1,1556847125
+0,baseline,Prove/Execute program,1,36445500
+0,baseline,Prove/Build witness/Fill columns,1,9504917
+0,baseline,Prove/Build witness/Build flock witnesses/Build EXT clock,1,2996083
+0,baseline,Prove/Build witness/Build flock witnesses,1,36447167
+0,baseline,Prove/Build witness,1,46500833
+0,baseline,Prove/Commit/NTT,1,153167625
+0,baseline,Prove/Commit/Merkle,1,959
+0,baseline,Prove/Commit,1,153209000
+0,baseline,Prove/Flock reductions/Zerocheck/Round 1,1,79405041
+0,baseline,Prove/Flock reductions/Zerocheck/Rounds,1,216595542
+0,baseline,Prove/Flock reductions/Zerocheck,1,296355708
+0,baseline,Prove/Flock reductions/Lincheck/Eq table,21,156294
+0,baseline,Prove/Flock reductions/Lincheck/Fold circuit,21,614707
+0,baseline,Prove/Flock reductions/Lincheck/Partial fold,21,29811414
+0,baseline,Prove/Flock reductions/Lincheck/Sumcheck,1,454542
+0,baseline,Prove/Flock reductions/Lincheck,1,31712125
+0,baseline,Prove/Flock reductions,1,329973250
+0,baseline,Prove/Prove bus/Bus leaves/EXT other tuples,9,427416
+0,baseline,Prove/Prove bus/Bus leaves/EXT base pointers,6,273876
+0,baseline,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,367040
+0,baseline,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,216333
+0,baseline,Prove/Prove bus/Bus leaves,1,14883584
+0,baseline,Prove/Prove bus/Bus GKR,1,35269041
+0,baseline,Prove/Prove bus/Bus decompose,1,322291
+0,baseline,Prove/Prove bus,1,53918291
+0,baseline,Prove/Prove constraints,1,10095542
+0,baseline,Prove/PCS open/Ring switch,1,29360042
+0,baseline,Prove/PCS open/Sumcheck/First pass,1,85658625
+0,baseline,Prove/PCS open/Sumcheck,23,112141792
+0,baseline,Prove/PCS open/Sumcheck/Sumcheck round,22,26434376
+0,baseline,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,13821625
+0,baseline,Prove/PCS open/Commit/NTT,4,76579999
+0,baseline,Prove/PCS open/Commit/Merkle,4,2958
+0,baseline,Prove/PCS open/Commit,4,76619042
+0,baseline,Prove/PCS open/Open,4,3045125
+0,baseline,Prove/PCS open/Induce/NTT,1,3290209
+0,baseline,Prove/PCS open/Induce,4,3863084
+0,baseline,Prove/PCS open/Introduce,4,791292
+0,baseline,Prove/PCS open/Final level/Sumcheck round,3,375
+0,baseline,Prove/PCS open/Final level,1,21208
+0,baseline,Prove/PCS open,1,234083500
+0,baseline,Prove,1,864420458
+1,baseline,Prove/Execute program,1,35051083
+1,baseline,Prove/Build witness/Fill columns,1,9545541
+1,baseline,Prove/Build witness/Build flock witnesses/Build EXT clock,1,3139458
+1,baseline,Prove/Build witness/Build flock witnesses,1,36943125
+1,baseline,Prove/Build witness,1,47505333
+1,baseline,Prove/Commit/NTT,1,154206333
+1,baseline,Prove/Commit/Merkle,1,917
+1,baseline,Prove/Commit,1,154238916
+1,baseline,Prove/Flock reductions/Zerocheck/Round 1,1,79971000
+1,baseline,Prove/Flock reductions/Zerocheck/Rounds,1,220299083
+1,baseline,Prove/Flock reductions/Zerocheck,1,300621458
+1,baseline,Prove/Flock reductions/Lincheck/Eq table,21,152833
+1,baseline,Prove/Flock reductions/Lincheck/Fold circuit,21,620878
+1,baseline,Prove/Flock reductions/Lincheck/Partial fold,21,28897251
+1,baseline,Prove/Flock reductions/Lincheck/Sumcheck,1,456875
+1,baseline,Prove/Flock reductions/Lincheck,1,30814959
+1,baseline,Prove/Flock reductions,1,333328625
+1,baseline,Prove/Prove bus/Bus leaves/EXT other tuples,9,483208
+1,baseline,Prove/Prove bus/Bus leaves/EXT base pointers,6,364418
+1,baseline,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,492499
+1,baseline,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,324582
+1,baseline,Prove/Prove bus/Bus leaves,1,15219958
+1,baseline,Prove/Prove bus/Bus GKR,1,35584000
+1,baseline,Prove/Prove bus/Bus decompose,1,320375
+1,baseline,Prove/Prove bus,1,54549709
+1,baseline,Prove/Prove constraints,1,10580417
+1,baseline,Prove/PCS open/Ring switch,1,41577584
+1,baseline,Prove/PCS open/Sumcheck/First pass,1,87065375
+1,baseline,Prove/PCS open/Sumcheck,23,113870668
+1,baseline,Prove/PCS open/Sumcheck/Sumcheck round,22,26781580
+1,baseline,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,13690125
+1,baseline,Prove/PCS open/Commit/NTT,4,77088374
+1,baseline,Prove/PCS open/Commit/Merkle,4,2916
+1,baseline,Prove/PCS open/Commit,4,77129582
+1,baseline,Prove/PCS open/Open,4,2982917
+1,baseline,Prove/PCS open/Induce/NTT,1,3307625
+1,baseline,Prove/PCS open/Induce,4,3883959
+1,baseline,Prove/PCS open/Introduce,4,818751
+1,baseline,Prove/PCS open/Final level/Sumcheck round,3,291
+1,baseline,Prove/PCS open/Final level,1,18375
+1,baseline,Prove/PCS open,1,248384875
+1,baseline,Prove,1,883784875
+1,optimized,Prove/Execute program,1,34595625
+1,optimized,Prove/Build witness/Fill columns,1,9905042
+1,optimized,Prove/Build witness/Build flock witnesses/Build EXT clock,1,1830542
+1,optimized,Prove/Build witness/Build flock witnesses,1,34662209
+1,optimized,Prove/Build witness,1,45035792
+1,optimized,Prove/Commit/NTT,1,152231875
+1,optimized,Prove/Commit/Merkle,1,1167
+1,optimized,Prove/Commit,1,152267542
+1,optimized,Prove/Flock reductions/Zerocheck/Round 1,1,74549625
+1,optimized,Prove/Flock reductions/Zerocheck/Rounds,1,209122292
+1,optimized,Prove/Flock reductions/Zerocheck,1,284036834
+1,optimized,Prove/Flock reductions/Lincheck/Eq table,21,139837
+1,optimized,Prove/Flock reductions/Lincheck/Fold circuit,21,646706
+1,optimized,Prove/Flock reductions/Lincheck/Partial fold,21,28062044
+1,optimized,Prove/Flock reductions/Lincheck/Sumcheck,1,441250
+1,optimized,Prove/Flock reductions/Lincheck,1,29950459
+1,optimized,Prove/Flock reductions,1,315933417
+1,optimized,Prove/Prove bus/Bus leaves/EXT other tuples,9,434416
+1,optimized,Prove/Prove bus/Bus leaves/EXT base pointers,6,319082
+1,optimized,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,559085
+1,optimized,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,349875
+1,optimized,Prove/Prove bus/Bus leaves,1,14719166
+1,optimized,Prove/Prove bus/Bus GKR,1,35134459
+1,optimized,Prove/Prove bus/Bus decompose,1,304542
+1,optimized,Prove/Prove bus,1,53511708
+1,optimized,Prove/Prove constraints,1,10223375
+1,optimized,Prove/PCS open/Ring switch,1,27251333
+1,optimized,Prove/PCS open/Sumcheck/First pass,1,78850042
+1,optimized,Prove/PCS open/Sumcheck,23,104337581
+1,optimized,Prove/PCS open/Sumcheck/Sumcheck round,22,25464707
+1,optimized,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,12632958
+1,optimized,Prove/PCS open/Commit/NTT,4,75880875
+1,optimized,Prove/PCS open/Commit/Merkle,4,2959
+1,optimized,Prove/PCS open/Commit,4,75922875
+1,optimized,Prove/PCS open/Open,4,3038040
+1,optimized,Prove/PCS open/Induce/NTT,1,3346417
+1,optimized,Prove/PCS open/Induce,4,3926916
+1,optimized,Prove/PCS open/Introduce,4,801167
+1,optimized,Prove/PCS open/Final level/Sumcheck round,3,458
+1,optimized,Prove/PCS open/Final level,1,23334
+1,optimized,Prove/PCS open,1,220269458
+1,optimized,Prove,1,831968917
+2,optimized,Prove/Execute program,1,34428500
+2,optimized,Prove/Build witness/Fill columns,1,9625458
+2,optimized,Prove/Build witness/Build flock witnesses/Build EXT clock,1,2014333
+2,optimized,Prove/Build witness/Build flock witnesses,1,34950917
+2,optimized,Prove/Build witness,1,45136875
+2,optimized,Prove/Commit/NTT,1,153153708
+2,optimized,Prove/Commit/Merkle,1,875
+2,optimized,Prove/Commit,1,153185458
+2,optimized,Prove/Flock reductions/Zerocheck/Round 1,1,74941416
+2,optimized,Prove/Flock reductions/Zerocheck/Rounds,1,213651125
+2,optimized,Prove/Flock reductions/Zerocheck,1,288929542
+2,optimized,Prove/Flock reductions/Lincheck/Eq table,21,151000
+2,optimized,Prove/Flock reductions/Lincheck/Fold circuit,21,640586
+2,optimized,Prove/Flock reductions/Lincheck/Partial fold,21,27538874
+2,optimized,Prove/Flock reductions/Lincheck/Sumcheck,1,440667
+2,optimized,Prove/Flock reductions/Lincheck,1,29443333
+2,optimized,Prove/Flock reductions,1,320309708
+2,optimized,Prove/Prove bus/Bus leaves/EXT other tuples,9,434291
+2,optimized,Prove/Prove bus/Bus leaves/EXT base pointers,6,298625
+2,optimized,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,500209
+2,optimized,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,352666
+2,optimized,Prove/Prove bus/Bus leaves,1,14762917
+2,optimized,Prove/Prove bus/Bus GKR,1,35301166
+2,optimized,Prove/Prove bus/Bus decompose,1,327083
+2,optimized,Prove/Prove bus,1,53741208
+2,optimized,Prove/Prove constraints,1,10232625
+2,optimized,Prove/PCS open/Ring switch,1,26687792
+2,optimized,Prove/PCS open/Sumcheck/First pass,1,78835750
+2,optimized,Prove/PCS open/Sumcheck,23,104532709
+2,optimized,Prove/PCS open/Sumcheck/Sumcheck round,22,25676460
+2,optimized,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,12699375
+2,optimized,Prove/PCS open/Commit/NTT,4,76788209
+2,optimized,Prove/PCS open/Commit/Merkle,4,2959
+2,optimized,Prove/PCS open/Commit,4,76826999
+2,optimized,Prove/PCS open/Open,4,3010126
+2,optimized,Prove/PCS open/Induce/NTT,1,3335625
+2,optimized,Prove/PCS open/Induce,4,3916668
+2,optimized,Prove/PCS open/Introduce,4,807500
+2,optimized,Prove/PCS open/Final level/Sumcheck round,3,208
+2,optimized,Prove/PCS open/Final level,1,25833
+2,optimized,Prove/PCS open,1,220568167
+2,optimized,Prove,1,837732459
+2,baseline,Prove/Execute program,1,34390458
+2,baseline,Prove/Build witness/Fill columns,1,9265042
+2,baseline,Prove/Build witness/Build flock witnesses/Build EXT clock,1,3029792
+2,baseline,Prove/Build witness/Build flock witnesses,1,35879500
+2,baseline,Prove/Build witness,1,45669208
+2,baseline,Prove/Commit/NTT,1,153528167
+2,baseline,Prove/Commit/Merkle,1,1042
+2,baseline,Prove/Commit,1,153563667
+2,baseline,Prove/Flock reductions/Zerocheck/Round 1,1,79345041
+2,baseline,Prove/Flock reductions/Zerocheck/Rounds,1,220409167
+2,baseline,Prove/Flock reductions/Zerocheck,1,300093208
+2,baseline,Prove/Flock reductions/Lincheck/Eq table,21,148794
+2,baseline,Prove/Flock reductions/Lincheck/Fold circuit,21,631958
+2,baseline,Prove/Flock reductions/Lincheck/Partial fold,21,29302792
+2,baseline,Prove/Flock reductions/Lincheck/Sumcheck,1,464333
+2,baseline,Prove/Flock reductions/Lincheck,1,31227791
+2,baseline,Prove/Flock reductions,1,333230792
+2,baseline,Prove/Prove bus/Bus leaves/EXT other tuples,9,427209
+2,baseline,Prove/Prove bus/Bus leaves/EXT base pointers,6,274961
+2,baseline,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,367707
+2,baseline,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,213875
+2,baseline,Prove/Prove bus/Bus leaves,1,14909791
+2,baseline,Prove/Prove bus/Bus GKR,1,35283958
+2,baseline,Prove/Prove bus/Bus decompose,1,316959
+2,baseline,Prove/Prove bus,1,54067708
+2,baseline,Prove/Prove constraints,1,10036125
+2,baseline,Prove/PCS open/Ring switch,1,32061541
+2,baseline,Prove/PCS open/Sumcheck/First pass,1,102569791
+2,baseline,Prove/PCS open/Sumcheck,23,135455335
+2,baseline,Prove/PCS open/Sumcheck/Sumcheck round,22,32859915
+2,baseline,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,19317125
+2,baseline,Prove/PCS open/Commit/NTT,4,77958291
+2,baseline,Prove/PCS open/Commit/Merkle,4,3249
+2,baseline,Prove/PCS open/Commit,4,77997375
+2,baseline,Prove/PCS open/Open,4,2992000
+2,baseline,Prove/PCS open/Induce/NTT,1,3284666
+2,baseline,Prove/PCS open/Induce,4,3915792
+2,baseline,Prove/PCS open/Introduce,4,853583
+2,baseline,Prove/PCS open/Final level/Sumcheck round,3,334
+2,baseline,Prove/PCS open/Final level,1,24500
+2,baseline,Prove/PCS open,1,261536792
+2,baseline,Prove,1,892634666
+3,baseline,Prove/Execute program,1,35830916
+3,baseline,Prove/Build witness/Fill columns,1,9415250
+3,baseline,Prove/Build witness/Build flock witnesses/Build EXT clock,1,2960584
+3,baseline,Prove/Build witness/Build flock witnesses,1,36397083
+3,baseline,Prove/Build witness,1,46338458
+3,baseline,Prove/Commit/NTT,1,165273125
+3,baseline,Prove/Commit/Merkle,1,542
+3,baseline,Prove/Commit,1,165304708
+3,baseline,Prove/Flock reductions/Zerocheck/Round 1,1,79073458
+3,baseline,Prove/Flock reductions/Zerocheck/Rounds,1,220771875
+3,baseline,Prove/Flock reductions/Zerocheck,1,300187916
+3,baseline,Prove/Flock reductions/Lincheck/Eq table,21,144960
+3,baseline,Prove/Flock reductions/Lincheck/Fold circuit,21,620209
+3,baseline,Prove/Flock reductions/Lincheck/Partial fold,21,28728124
+3,baseline,Prove/Flock reductions/Lincheck/Sumcheck,1,459834
+3,baseline,Prove/Flock reductions/Lincheck,1,30635292
+3,baseline,Prove/Flock reductions,1,332715833
+3,baseline,Prove/Prove bus/Bus leaves/EXT other tuples,9,428874
+3,baseline,Prove/Prove bus/Bus leaves/EXT base pointers,6,273458
+3,baseline,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,365791
+3,baseline,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,213708
+3,baseline,Prove/Prove bus/Bus leaves,1,14883625
+3,baseline,Prove/Prove bus/Bus GKR,1,35102000
+3,baseline,Prove/Prove bus/Bus decompose,1,314667
+3,baseline,Prove/Prove bus,1,53831333
+3,baseline,Prove/Prove constraints,1,10218667
+3,baseline,Prove/PCS open/Ring switch,1,25049917
+3,baseline,Prove/PCS open/Sumcheck/First pass,1,83387500
+3,baseline,Prove/PCS open/Sumcheck,23,109462042
+3,baseline,Prove/PCS open/Sumcheck/Sumcheck round,22,26040374
+3,baseline,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,13401708
+3,baseline,Prove/PCS open/Commit/NTT,4,81131542
+3,baseline,Prove/PCS open/Commit/Merkle,4,3000
+3,baseline,Prove/PCS open/Commit,4,81174376
+3,baseline,Prove/PCS open/Open,4,3002166
+3,baseline,Prove/PCS open/Induce/NTT,1,3668875
+3,baseline,Prove/PCS open/Induce,4,4243958
+3,baseline,Prove/PCS open/Introduce,4,1084374
+3,baseline,Prove/PCS open/Final level/Sumcheck round,3,333
+3,baseline,Prove/PCS open/Final level,1,19542
+3,baseline,Prove/PCS open,1,232159666
+3,baseline,Prove,1,876548333
+3,optimized,Prove/Execute program,1,34191542
+3,optimized,Prove/Build witness/Fill columns,1,10054417
+3,optimized,Prove/Build witness/Build flock witnesses/Build EXT clock,1,2148625
+3,optimized,Prove/Build witness/Build flock witnesses,1,36194125
+3,optimized,Prove/Build witness,1,46685875
+3,optimized,Prove/Commit/NTT,1,154050166
+3,optimized,Prove/Commit/Merkle,1,958
+3,optimized,Prove/Commit,1,154087583
+3,optimized,Prove/Flock reductions/Zerocheck/Round 1,1,75133833
+3,optimized,Prove/Flock reductions/Zerocheck/Rounds,1,217381583
+3,optimized,Prove/Flock reductions/Zerocheck,1,292854542
+3,optimized,Prove/Flock reductions/Lincheck/Eq table,21,147623
+3,optimized,Prove/Flock reductions/Lincheck/Fold circuit,21,666292
+3,optimized,Prove/Flock reductions/Lincheck/Partial fold,21,29306961
+3,optimized,Prove/Flock reductions/Lincheck/Sumcheck,1,436750
+3,optimized,Prove/Flock reductions/Lincheck,1,31211125
+3,optimized,Prove/Flock reductions,1,326037334
+3,optimized,Prove/Prove bus/Bus leaves/EXT other tuples,9,518625
+3,optimized,Prove/Prove bus/Bus leaves/EXT base pointers,6,312540
+3,optimized,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,644335
+3,optimized,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,351375
+3,optimized,Prove/Prove bus/Bus leaves,1,15060125
+3,optimized,Prove/Prove bus/Bus GKR,1,35298208
+3,optimized,Prove/Prove bus/Bus decompose,1,335416
+3,optimized,Prove/Prove bus,1,54052625
+3,optimized,Prove/Prove constraints,1,10103750
+3,optimized,Prove/PCS open/Ring switch,1,26895583
+3,optimized,Prove/PCS open/Sumcheck/First pass,1,78878417
+3,optimized,Prove/PCS open/Sumcheck,23,104396333
+3,optimized,Prove/PCS open/Sumcheck/Sumcheck round,22,25498708
+3,optimized,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,12677875
+3,optimized,Prove/PCS open/Commit/NTT,4,76195250
+3,optimized,Prove/PCS open/Commit/Merkle,4,2917
+3,optimized,Prove/PCS open/Commit,4,76230834
+3,optimized,Prove/PCS open/Open,4,2992125
+3,optimized,Prove/PCS open/Induce/NTT,1,3335917
+3,optimized,Prove/PCS open/Induce,4,3911083
+3,optimized,Prove/PCS open/Introduce,4,796458
+3,optimized,Prove/PCS open/Final level/Sumcheck round,3,416
+3,optimized,Prove/PCS open/Final level,1,24125
+3,optimized,Prove/PCS open,1,220043166
+3,optimized,Prove,1,845336583
+4,optimized,Prove/Execute program,1,34684250
+4,optimized,Prove/Build witness/Fill columns,1,9432625
+4,optimized,Prove/Build witness/Build flock witnesses/Build EXT clock,1,1873166
+4,optimized,Prove/Build witness/Build flock witnesses,1,38192542
+4,optimized,Prove/Build witness,1,48097791
+4,optimized,Prove/Commit/NTT,1,152827500
+4,optimized,Prove/Commit/Merkle,1,791
+4,optimized,Prove/Commit,1,152863917
+4,optimized,Prove/Flock reductions/Zerocheck/Round 1,1,75311584
+4,optimized,Prove/Flock reductions/Zerocheck/Rounds,1,213378583
+4,optimized,Prove/Flock reductions/Zerocheck,1,289035875
+4,optimized,Prove/Flock reductions/Lincheck/Eq table,21,153582
+4,optimized,Prove/Flock reductions/Lincheck/Fold circuit,21,716666
+4,optimized,Prove/Flock reductions/Lincheck/Partial fold,21,29477167
+4,optimized,Prove/Flock reductions/Lincheck/Sumcheck,1,439000
+4,optimized,Prove/Flock reductions/Lincheck,1,31441959
+4,optimized,Prove/Flock reductions,1,322406625
+4,optimized,Prove/Prove bus/Bus leaves/EXT other tuples,9,437792
+4,optimized,Prove/Prove bus/Bus leaves/EXT base pointers,6,298709
+4,optimized,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,507333
+4,optimized,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,354001
+4,optimized,Prove/Prove bus/Bus leaves,1,14628875
+4,optimized,Prove/Prove bus/Bus GKR,1,35179208
+4,optimized,Prove/Prove bus/Bus decompose,1,325583
+4,optimized,Prove/Prove bus,1,53421917
+4,optimized,Prove/Prove constraints,1,10369875
+4,optimized,Prove/PCS open/Ring switch,1,26768458
+4,optimized,Prove/PCS open/Sumcheck/First pass,1,78823375
+4,optimized,Prove/PCS open/Sumcheck,23,104403000
+4,optimized,Prove/PCS open/Sumcheck/Sumcheck round,22,25551708
+4,optimized,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,12736125
+4,optimized,Prove/PCS open/Commit/NTT,4,76519999
+4,optimized,Prove/PCS open/Commit/Merkle,4,2834
+4,optimized,Prove/PCS open/Commit,4,76560209
+4,optimized,Prove/PCS open/Open,4,3024166
+4,optimized,Prove/PCS open/Induce/NTT,1,3365833
+4,optimized,Prove/PCS open/Induce,4,3955000
+4,optimized,Prove/PCS open/Introduce,4,814792
+4,optimized,Prove/PCS open/Final level/Sumcheck round,3,416
+4,optimized,Prove/PCS open/Final level,1,24917
+4,optimized,Prove/PCS open,1,220542500
+4,optimized,Prove,1,842523750
+4,baseline,Prove/Execute program,1,33929500
+4,baseline,Prove/Build witness/Fill columns,1,9517458
+4,baseline,Prove/Build witness/Build flock witnesses/Build EXT clock,1,3010584
+4,baseline,Prove/Build witness/Build flock witnesses,1,36161959
+4,baseline,Prove/Build witness,1,46227042
+4,baseline,Prove/Commit/NTT,1,154257459
+4,baseline,Prove/Commit/Merkle,1,875
+4,baseline,Prove/Commit,1,154296833
+4,baseline,Prove/Flock reductions/Zerocheck/Round 1,1,79411875
+4,baseline,Prove/Flock reductions/Zerocheck/Rounds,1,221436750
+4,baseline,Prove/Flock reductions/Zerocheck,1,301194667
+4,baseline,Prove/Flock reductions/Lincheck/Eq table,21,145582
+4,baseline,Prove/Flock reductions/Lincheck/Fold circuit,21,605667
+4,baseline,Prove/Flock reductions/Lincheck/Partial fold,21,28717291
+4,baseline,Prove/Flock reductions/Lincheck/Sumcheck,1,443709
+4,baseline,Prove/Flock reductions/Lincheck,1,30590208
+4,baseline,Prove/Flock reductions,1,333706208
+4,baseline,Prove/Prove bus/Bus leaves/EXT other tuples,9,428793
+4,baseline,Prove/Prove bus/Bus leaves/EXT base pointers,6,274043
+4,baseline,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,429834
+4,baseline,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,214207
+4,baseline,Prove/Prove bus/Bus leaves,1,14920333
+4,baseline,Prove/Prove bus/Bus GKR,1,35033792
+4,baseline,Prove/Prove bus/Bus decompose,1,318834
+4,baseline,Prove/Prove bus,1,53698209
+4,baseline,Prove/Prove constraints,1,10347417
+4,baseline,Prove/PCS open/Ring switch,1,25297000
+4,baseline,Prove/PCS open/Sumcheck/First pass,1,83579084
+4,baseline,Prove/PCS open/Sumcheck,23,110173414
+4,baseline,Prove/PCS open/Sumcheck/Sumcheck round,22,26562501
+4,baseline,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,13874959
+4,baseline,Prove/PCS open/Commit/NTT,4,76318083
+4,baseline,Prove/PCS open/Commit/Merkle,4,3000
+4,baseline,Prove/PCS open/Commit,4,76353167
+4,baseline,Prove/PCS open/Open,4,3018917
+4,baseline,Prove/PCS open/Induce/NTT,1,3317333
+4,baseline,Prove/PCS open/Induce,4,3900500
+4,baseline,Prove/PCS open/Introduce,4,797500
+4,baseline,Prove/PCS open/Final level/Sumcheck round,3,458
+4,baseline,Prove/PCS open/Final level,1,19125
+4,baseline,Prove/PCS open,1,227648084
+4,baseline,Prove,1,860006083
+5,baseline,Prove/Execute program,1,34220500
+5,baseline,Prove/Build witness/Fill columns,1,9529208
+5,baseline,Prove/Build witness/Build flock witnesses/Build EXT clock,1,3024166
+5,baseline,Prove/Build witness/Build flock witnesses,1,36206250
+5,baseline,Prove/Build witness,1,46265875
+5,baseline,Prove/Commit/NTT,1,154470041
+5,baseline,Prove/Commit/Merkle,1,1084
+5,baseline,Prove/Commit,1,154505042
+5,baseline,Prove/Flock reductions/Zerocheck/Round 1,1,80128042
+5,baseline,Prove/Flock reductions/Zerocheck/Rounds,1,226981875
+5,baseline,Prove/Flock reductions/Zerocheck,1,307459917
+5,baseline,Prove/Flock reductions/Lincheck/Eq table,21,146790
+5,baseline,Prove/Flock reductions/Lincheck/Fold circuit,21,593040
+5,baseline,Prove/Flock reductions/Lincheck/Partial fold,21,29843333
+5,baseline,Prove/Flock reductions/Lincheck/Sumcheck,1,458375
+5,baseline,Prove/Flock reductions/Lincheck,1,31716917
+5,baseline,Prove/Flock reductions,1,341169375
+5,baseline,Prove/Prove bus/Bus leaves/EXT other tuples,9,467374
+5,baseline,Prove/Prove bus/Bus leaves/EXT base pointers,6,296042
+5,baseline,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,378126
+5,baseline,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,216250
+5,baseline,Prove/Prove bus/Bus leaves,1,14838375
+5,baseline,Prove/Prove bus/Bus GKR,1,35400625
+5,baseline,Prove/Prove bus/Bus decompose,1,312542
+5,baseline,Prove/Prove bus,1,53897167
+5,baseline,Prove/Prove constraints,1,10547208
+5,baseline,Prove/PCS open/Ring switch,1,25280542
+5,baseline,Prove/PCS open/Sumcheck/First pass,1,84046083
+5,baseline,Prove/PCS open/Sumcheck,23,110288625
+5,baseline,Prove/PCS open/Sumcheck/Sumcheck round,22,26214170
+5,baseline,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,13615708
+5,baseline,Prove/PCS open/Commit/NTT,4,77134792
+5,baseline,Prove/PCS open/Commit/Merkle,4,3124
+5,baseline,Prove/PCS open/Commit,4,77172000
+5,baseline,Prove/PCS open/Open,4,3030457
+5,baseline,Prove/PCS open/Induce/NTT,1,3590333
+5,baseline,Prove/PCS open/Induce,4,4162000
+5,baseline,Prove/PCS open/Introduce,4,814625
+5,baseline,Prove/PCS open/Final level/Sumcheck round,3,334
+5,baseline,Prove/PCS open/Final level,1,20500
+5,baseline,Prove/PCS open,1,228850667
+5,baseline,Prove,1,869594416
+5,optimized,Prove/Execute program,1,34063708
+5,optimized,Prove/Build witness/Fill columns,1,9358875
+5,optimized,Prove/Build witness/Build flock witnesses/Build EXT clock,1,1848583
+5,optimized,Prove/Build witness/Build flock witnesses,1,34440542
+5,optimized,Prove/Build witness,1,44318750
+5,optimized,Prove/Commit/NTT,1,151368625
+5,optimized,Prove/Commit/Merkle,1,958
+5,optimized,Prove/Commit,1,151413209
+5,optimized,Prove/Flock reductions/Zerocheck/Round 1,1,74690875
+5,optimized,Prove/Flock reductions/Zerocheck/Rounds,1,208842250
+5,optimized,Prove/Flock reductions/Zerocheck,1,283875042
+5,optimized,Prove/Flock reductions/Lincheck/Eq table,21,148250
+5,optimized,Prove/Flock reductions/Lincheck/Fold circuit,21,649373
+5,optimized,Prove/Flock reductions/Lincheck/Partial fold,21,29604834
+5,optimized,Prove/Flock reductions/Lincheck/Sumcheck,1,435542
+5,optimized,Prove/Flock reductions/Lincheck,1,31508875
+5,optimized,Prove/Flock reductions,1,317308459
+5,optimized,Prove/Prove bus/Bus leaves/EXT other tuples,9,531293
+5,optimized,Prove/Prove bus/Bus leaves/EXT base pointers,6,362124
+5,optimized,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,617417
+5,optimized,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,439167
+5,optimized,Prove/Prove bus/Bus leaves,1,15133209
+5,optimized,Prove/Prove bus/Bus GKR,1,35311250
+5,optimized,Prove/Prove bus/Bus decompose,1,320458
+5,optimized,Prove/Prove bus,1,54194209
+5,optimized,Prove/Prove constraints,1,10499708
+5,optimized,Prove/PCS open/Ring switch,1,26676084
+5,optimized,Prove/PCS open/Sumcheck/First pass,1,78777292
+5,optimized,Prove/PCS open/Sumcheck,23,104207749
+5,optimized,Prove/PCS open/Sumcheck/Sumcheck round,22,25407627
+5,optimized,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,12728542
+5,optimized,Prove/PCS open/Commit/NTT,4,76117750
+5,optimized,Prove/PCS open/Commit/Merkle,4,2999
+5,optimized,Prove/PCS open/Commit,4,76161791
+5,optimized,Prove/PCS open/Open,4,3022708
+5,optimized,Prove/PCS open/Induce/NTT,1,3367916
+5,optimized,Prove/PCS open/Induce,4,3973251
+5,optimized,Prove/PCS open/Introduce,4,807916
+5,optimized,Prove/PCS open/Final level/Sumcheck round,3,251
+5,optimized,Prove/PCS open/Final level,1,22541
+5,optimized,Prove/PCS open,1,219849000
+5,optimized,Prove,1,831778875
+6,optimized,Prove/Execute program,1,33790417
+6,optimized,Prove/Build witness/Fill columns,1,9658459
+6,optimized,Prove/Build witness/Build flock witnesses/Build EXT clock,1,1911833
+6,optimized,Prove/Build witness/Build flock witnesses,1,36946667
+6,optimized,Prove/Build witness,1,47053167
+6,optimized,Prove/Commit/NTT,1,156447500
+6,optimized,Prove/Commit/Merkle,1,625
+6,optimized,Prove/Commit,1,156478791
+6,optimized,Prove/Flock reductions/Zerocheck/Round 1,1,76259125
+6,optimized,Prove/Flock reductions/Zerocheck/Rounds,1,226669459
+6,optimized,Prove/Flock reductions/Zerocheck,1,303268250
+6,optimized,Prove/Flock reductions/Lincheck/Eq table,21,142998
+6,optimized,Prove/Flock reductions/Lincheck/Fold circuit,21,631457
+6,optimized,Prove/Flock reductions/Lincheck/Partial fold,21,28341418
+6,optimized,Prove/Flock reductions/Lincheck/Sumcheck,1,439084
+6,optimized,Prove/Flock reductions/Lincheck,1,30210625
+6,optimized,Prove/Flock reductions,1,335370542
+6,optimized,Prove/Prove bus/Bus leaves/EXT other tuples,9,434959
+6,optimized,Prove/Prove bus/Bus leaves/EXT base pointers,6,344168
+6,optimized,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,678206
+6,optimized,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,352292
+6,optimized,Prove/Prove bus/Bus leaves,1,15163125
+6,optimized,Prove/Prove bus/Bus GKR,1,35572750
+6,optimized,Prove/Prove bus/Bus decompose,1,317084
+6,optimized,Prove/Prove bus,1,54418833
+6,optimized,Prove/Prove constraints,1,10251792
+6,optimized,Prove/PCS open/Ring switch,1,27225417
+6,optimized,Prove/PCS open/Sumcheck/First pass,1,79013958
+6,optimized,Prove/PCS open/Sumcheck,23,104455209
+6,optimized,Prove/PCS open/Sumcheck/Sumcheck round,22,25412001
+6,optimized,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,12733584
+6,optimized,Prove/PCS open/Commit/NTT,4,76165458
+6,optimized,Prove/PCS open/Commit/Merkle,4,3000
+6,optimized,Prove/PCS open/Commit,4,76209459
+6,optimized,Prove/PCS open/Open,4,2994625
+6,optimized,Prove/PCS open/Induce/NTT,1,3335208
+6,optimized,Prove/PCS open/Induce,4,3934208
+6,optimized,Prove/PCS open/Introduce,4,796624
+6,optimized,Prove/PCS open/Final level/Sumcheck round,3,376
+6,optimized,Prove/PCS open/Final level,1,22000
+6,optimized,Prove/PCS open,1,220473000
+6,optimized,Prove,1,857967917
+6,baseline,Prove/Execute program,1,33656208
+6,baseline,Prove/Build witness/Fill columns,1,9824209
+6,baseline,Prove/Build witness/Build flock witnesses/Build EXT clock,1,3013166
+6,baseline,Prove/Build witness/Build flock witnesses,1,36228583
+6,baseline,Prove/Build witness,1,46669292
+6,baseline,Prove/Commit/NTT,1,155705667
+6,baseline,Prove/Commit/Merkle,1,708
+6,baseline,Prove/Commit,1,155740541
+6,baseline,Prove/Flock reductions/Zerocheck/Round 1,1,79097375
+6,baseline,Prove/Flock reductions/Zerocheck/Rounds,1,225148583
+6,baseline,Prove/Flock reductions/Zerocheck,1,304593334
+6,baseline,Prove/Flock reductions/Lincheck/Eq table,21,174085
+6,baseline,Prove/Flock reductions/Lincheck/Fold circuit,21,614624
+6,baseline,Prove/Flock reductions/Lincheck/Partial fold,21,28089835
+6,baseline,Prove/Flock reductions/Lincheck/Sumcheck,1,459916
+6,baseline,Prove/Flock reductions/Lincheck,1,30098709
+6,baseline,Prove/Flock reductions,1,336585041
+6,baseline,Prove/Prove bus/Bus leaves/EXT other tuples,9,430292
+6,baseline,Prove/Prove bus/Bus leaves/EXT base pointers,6,278167
+6,baseline,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,365752
+6,baseline,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,239834
+6,baseline,Prove/Prove bus/Bus leaves,1,14763417
+6,baseline,Prove/Prove bus/Bus GKR,1,35136916
+6,baseline,Prove/Prove bus/Bus decompose,1,328875
+6,baseline,Prove/Prove bus,1,53529792
+6,baseline,Prove/Prove constraints,1,10486208
+6,baseline,Prove/PCS open/Ring switch,1,25639292
+6,baseline,Prove/PCS open/Sumcheck/First pass,1,83598292
+6,baseline,Prove/PCS open/Sumcheck,23,109727915
+6,baseline,Prove/PCS open/Sumcheck/Sumcheck round,22,26099542
+6,baseline,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,13522916
+6,baseline,Prove/PCS open/Commit/NTT,4,77502707
+6,baseline,Prove/PCS open/Commit/Merkle,4,3001
+6,baseline,Prove/PCS open/Commit,4,77543499
+6,baseline,Prove/PCS open/Open,4,3017707
+6,baseline,Prove/PCS open/Induce/NTT,1,3302416
+6,baseline,Prove/PCS open/Induce,4,3882166
+6,baseline,Prove/PCS open/Introduce,4,803710
+6,baseline,Prove/PCS open/Final level/Sumcheck round,3,375
+6,baseline,Prove/PCS open/Final level,1,19875
+6,baseline,Prove/PCS open,1,228830875
+6,baseline,Prove,1,865636708
+7,baseline,Prove/Execute program,1,34473083
+7,baseline,Prove/Build witness/Fill columns,1,9343583
+7,baseline,Prove/Build witness/Build flock witnesses/Build EXT clock,1,2961084
+7,baseline,Prove/Build witness/Build flock witnesses,1,36352875
+7,baseline,Prove/Build witness,1,46211625
+7,baseline,Prove/Commit/NTT,1,152917959
+7,baseline,Prove/Commit/Merkle,1,917
+7,baseline,Prove/Commit,1,152946166
+7,baseline,Prove/Flock reductions/Zerocheck/Round 1,1,79087958
+7,baseline,Prove/Flock reductions/Zerocheck/Rounds,1,246116500
+7,baseline,Prove/Flock reductions/Zerocheck,1,325551458
+7,baseline,Prove/Flock reductions/Lincheck/Eq table,21,143584
+7,baseline,Prove/Flock reductions/Lincheck/Fold circuit,21,604748
+7,baseline,Prove/Flock reductions/Lincheck/Partial fold,21,29401375
+7,baseline,Prove/Flock reductions/Lincheck/Sumcheck,1,446875
+7,baseline,Prove/Flock reductions/Lincheck,1,31278291
+7,baseline,Prove/Flock reductions,1,358753875
+7,baseline,Prove/Prove bus/Bus leaves/EXT other tuples,9,442335
+7,baseline,Prove/Prove bus/Bus leaves/EXT base pointers,6,273459
+7,baseline,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,366250
+7,baseline,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,213582
+7,baseline,Prove/Prove bus/Bus leaves,1,14742625
+7,baseline,Prove/Prove bus/Bus GKR,1,35107125
+7,baseline,Prove/Prove bus/Bus decompose,1,317041
+7,baseline,Prove/Prove bus,1,53449958
+7,baseline,Prove/Prove constraints,1,10641958
+7,baseline,Prove/PCS open/Ring switch,1,24680417
+7,baseline,Prove/PCS open/Sumcheck/First pass,1,83303625
+7,baseline,Prove/PCS open/Sumcheck,23,109295457
+7,baseline,Prove/PCS open/Sumcheck/Sumcheck round,22,25969084
+7,baseline,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,13600541
+7,baseline,Prove/PCS open/Commit/NTT,4,76079499
+7,baseline,Prove/PCS open/Commit/Merkle,4,2832
+7,baseline,Prove/PCS open/Commit,4,76112626
+7,baseline,Prove/PCS open/Open,4,3028334
+7,baseline,Prove/PCS open/Induce/NTT,1,3338292
+7,baseline,Prove/PCS open/Induce,4,3915959
+7,baseline,Prove/PCS open/Introduce,4,791459
+7,baseline,Prove/PCS open/Final level/Sumcheck round,3,333
+7,baseline,Prove/PCS open/Final level,1,18750
+7,baseline,Prove/PCS open,1,225903792
+7,baseline,Prove,1,882517334
+7,optimized,Prove/Execute program,1,35015917
+7,optimized,Prove/Build witness/Fill columns,1,9848917
+7,optimized,Prove/Build witness/Build flock witnesses/Build EXT clock,1,1793916
+7,optimized,Prove/Build witness/Build flock witnesses,1,34928584
+7,optimized,Prove/Build witness,1,45336625
+7,optimized,Prove/Commit/NTT,1,152846625
+7,optimized,Prove/Commit/Merkle,1,792
+7,optimized,Prove/Commit,1,152883000
+7,optimized,Prove/Flock reductions/Zerocheck/Round 1,1,75541000
+7,optimized,Prove/Flock reductions/Zerocheck/Rounds,1,212864125
+7,optimized,Prove/Flock reductions/Zerocheck,1,288748458
+7,optimized,Prove/Flock reductions/Lincheck/Eq table,21,151920
+7,optimized,Prove/Flock reductions/Lincheck/Fold circuit,21,736628
+7,optimized,Prove/Flock reductions/Lincheck/Partial fold,21,28462331
+7,optimized,Prove/Flock reductions/Lincheck/Sumcheck,1,439000
+7,optimized,Prove/Flock reductions/Lincheck,1,30450584
+7,optimized,Prove/Flock reductions,1,321121541
+7,optimized,Prove/Prove bus/Bus leaves/EXT other tuples,9,434292
+7,optimized,Prove/Prove bus/Bus leaves/EXT base pointers,6,303792
+7,optimized,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,514584
+7,optimized,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,352457
+7,optimized,Prove/Prove bus/Bus leaves,1,14927000
+7,optimized,Prove/Prove bus/Bus GKR,1,35736125
+7,optimized,Prove/Prove bus/Bus decompose,1,317583
+7,optimized,Prove/Prove bus,1,54436166
+7,optimized,Prove/Prove constraints,1,10267875
+7,optimized,Prove/PCS open/Ring switch,1,27155333
+7,optimized,Prove/PCS open/Sumcheck/First pass,1,80198292
+7,optimized,Prove/PCS open/Sumcheck,23,105665376
+7,optimized,Prove/PCS open/Sumcheck/Sumcheck round,22,25440999
+7,optimized,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,12741125
+7,optimized,Prove/PCS open/Commit/NTT,4,76106000
+7,optimized,Prove/PCS open/Commit/Merkle,4,2874
+7,optimized,Prove/PCS open/Commit,4,76148249
+7,optimized,Prove/PCS open/Open,4,3040834
+7,optimized,Prove/PCS open/Induce/NTT,1,3458334
+7,optimized,Prove/PCS open/Induce,4,4099250
+7,optimized,Prove/PCS open/Introduce,4,808832
+7,optimized,Prove/PCS open/Final level/Sumcheck round,3,250
+7,optimized,Prove/PCS open/Final level,1,26208
+7,optimized,Prove/PCS open,1,222019000
+7,optimized,Prove,1,841213750
+8,optimized,Prove/Execute program,1,33314417
+8,optimized,Prove/Build witness/Fill columns,1,9295583
+8,optimized,Prove/Build witness/Build flock witnesses/Build EXT clock,1,1861667
+8,optimized,Prove/Build witness/Build flock witnesses,1,34351541
+8,optimized,Prove/Build witness,1,44181625
+8,optimized,Prove/Commit/NTT,1,151707792
+8,optimized,Prove/Commit/Merkle,1,917
+8,optimized,Prove/Commit,1,151744416
+8,optimized,Prove/Flock reductions/Zerocheck/Round 1,1,75190250
+8,optimized,Prove/Flock reductions/Zerocheck/Rounds,1,208360333
+8,optimized,Prove/Flock reductions/Zerocheck,1,283901125
+8,optimized,Prove/Flock reductions/Lincheck/Eq table,21,150626
+8,optimized,Prove/Flock reductions/Lincheck/Fold circuit,21,659750
+8,optimized,Prove/Flock reductions/Lincheck/Partial fold,21,28623663
+8,optimized,Prove/Flock reductions/Lincheck/Sumcheck,1,437458
+8,optimized,Prove/Flock reductions/Lincheck,1,30546667
+8,optimized,Prove/Flock reductions,1,316346667
+8,optimized,Prove/Prove bus/Bus leaves/EXT other tuples,9,436086
+8,optimized,Prove/Prove bus/Bus leaves/EXT base pointers,6,297542
+8,optimized,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,571999
+8,optimized,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,351750
+8,optimized,Prove/Prove bus/Bus leaves,1,14707000
+8,optimized,Prove/Prove bus/Bus GKR,1,35066916
+8,optimized,Prove/Prove bus/Bus decompose,1,327209
+8,optimized,Prove/Prove bus,1,53458042
+8,optimized,Prove/Prove constraints,1,10141209
+8,optimized,Prove/PCS open/Ring switch,1,26757083
+8,optimized,Prove/PCS open/Sumcheck/First pass,1,78660292
+8,optimized,Prove/PCS open/Sumcheck,23,104473376
+8,optimized,Prove/PCS open/Sumcheck/Sumcheck round,22,25792835
+8,optimized,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,13084417
+8,optimized,Prove/PCS open/Commit/NTT,4,76173208
+8,optimized,Prove/PCS open/Commit/Merkle,4,2876
+8,optimized,Prove/PCS open/Commit,4,76208999
+8,optimized,Prove/PCS open/Open,4,3021542
+8,optimized,Prove/PCS open/Induce/NTT,1,3324208
+8,optimized,Prove/PCS open/Induce,4,3900124
+8,optimized,Prove/PCS open/Introduce,4,835000
+8,optimized,Prove/PCS open/Final level/Sumcheck round,3,251
+8,optimized,Prove/PCS open/Final level,1,24500
+8,optimized,Prove/PCS open,1,219996541
+8,optimized,Prove,1,829311708
+8,baseline,Prove/Execute program,1,32457500
+8,baseline,Prove/Build witness/Fill columns,1,9389667
+8,baseline,Prove/Build witness/Build flock witnesses/Build EXT clock,1,3035917
+8,baseline,Prove/Build witness/Build flock witnesses,1,36491292
+8,baseline,Prove/Build witness,1,46482333
+8,baseline,Prove/Commit/NTT,1,155237208
+8,baseline,Prove/Commit/Merkle,1,708
+8,baseline,Prove/Commit,1,155274542
+8,baseline,Prove/Flock reductions/Zerocheck/Round 1,1,105870792
+8,baseline,Prove/Flock reductions/Zerocheck/Rounds,1,342776375
+8,baseline,Prove/Flock reductions/Zerocheck,1,449018958
+8,baseline,Prove/Flock reductions/Lincheck/Eq table,21,147752
+8,baseline,Prove/Flock reductions/Lincheck/Fold circuit,21,660211
+8,baseline,Prove/Flock reductions/Lincheck/Partial fold,21,37012249
+8,baseline,Prove/Flock reductions/Lincheck/Sumcheck,1,457709
+8,baseline,Prove/Flock reductions/Lincheck,1,38970792
+8,baseline,Prove/Flock reductions,1,489912125
+8,baseline,Prove/Prove bus/Bus leaves/EXT other tuples,9,934169
+8,baseline,Prove/Prove bus/Bus leaves/EXT base pointers,6,526751
+8,baseline,Prove/Prove bus/Bus leaves/EXT ordinary offsets,8,719292
+8,baseline,Prove/Prove bus/Bus leaves/EXT conditional b offsets,4,380083
+8,baseline,Prove/Prove bus/Bus leaves,1,21946250
+8,baseline,Prove/Prove bus/Bus GKR,1,56114334
+8,baseline,Prove/Prove bus/Bus decompose,1,1214083
+8,baseline,Prove/Prove bus,1,126166166
+8,baseline,Prove/Prove constraints,1,39373041
+8,baseline,Prove/PCS open/Ring switch,1,177818250
+8,baseline,Prove/PCS open/Sumcheck/First pass,1,107633667
+8,baseline,Prove/PCS open/Sumcheck,23,176191584
+8,baseline,Prove/PCS open/Sumcheck/Sumcheck round,22,68528500
+8,baseline,Prove/PCS open/Sumcheck/Sumcheck round/Fold weight,1,31076708
+8,baseline,Prove/PCS open/Commit/NTT,4,102231666
+8,baseline,Prove/PCS open/Commit/Merkle,4,3416
+8,baseline,Prove/PCS open/Commit,4,102280415
+8,baseline,Prove/PCS open/Open,4,7395291
+8,baseline,Prove/PCS open/Induce/NTT,1,3587875
+8,baseline,Prove/PCS open/Induce,4,4182916
+8,baseline,Prove/PCS open/Introduce,4,849250
+8,baseline,Prove/PCS open/Final level/Sumcheck round,3,291
+8,baseline,Prove/PCS open/Final level,1,22541
+8,baseline,Prove/PCS open,1,476903750
+8,baseline,Prove,1,1366736625

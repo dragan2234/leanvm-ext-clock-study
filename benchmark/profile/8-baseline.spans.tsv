@@ -1,0 +1,188 @@
+span	Prove/Execute program	32457500
+span	Prove/Build witness/Fill columns	9389667
+span	Prove/Build witness/Build flock witnesses/Build EXT clock	3035917
+span	Prove/Build witness/Build flock witnesses	36491292
+span	Prove/Build witness	46482333
+span	Prove/Commit/NTT	155237208
+span	Prove/Commit/Merkle	708
+span	Prove/Commit	155274542
+span	Prove/Flock reductions/Zerocheck/Round 1	105870792
+span	Prove/Flock reductions/Zerocheck/Rounds	342776375
+span	Prove/Flock reductions/Zerocheck	449018958
+span	Prove/Flock reductions/Lincheck/Eq table	4416
+span	Prove/Flock reductions/Lincheck/Fold circuit	9375
+span	Prove/Flock reductions/Lincheck/Partial fold	11616459
+span	Prove/Flock reductions/Lincheck/Eq table	4417
+span	Prove/Flock reductions/Lincheck/Fold circuit	7959
+span	Prove/Flock reductions/Lincheck/Partial fold	7916
+span	Prove/Flock reductions/Lincheck/Eq table	3333
+span	Prove/Flock reductions/Lincheck/Fold circuit	8750
+span	Prove/Flock reductions/Lincheck/Partial fold	92875
+span	Prove/Flock reductions/Lincheck/Eq table	1833
+span	Prove/Flock reductions/Lincheck/Fold circuit	3000
+span	Prove/Flock reductions/Lincheck/Partial fold	1890334
+span	Prove/Flock reductions/Lincheck/Eq table	1750
+span	Prove/Flock reductions/Lincheck/Fold circuit	2708
+span	Prove/Flock reductions/Lincheck/Partial fold	1926292
+span	Prove/Flock reductions/Lincheck/Eq table	4459
+span	Prove/Flock reductions/Lincheck/Fold circuit	8417
+span	Prove/Flock reductions/Lincheck/Partial fold	32208
+span	Prove/Flock reductions/Lincheck/Eq table	17167
+span	Prove/Flock reductions/Lincheck/Fold circuit	57917
+span	Prove/Flock reductions/Lincheck/Partial fold	55041
+span	Prove/Flock reductions/Lincheck/Eq table	18875
+span	Prove/Flock reductions/Lincheck/Fold circuit	91000
+span	Prove/Flock reductions/Lincheck/Partial fold	55958
+span	Prove/Flock reductions/Lincheck/Eq table	18000
+span	Prove/Flock reductions/Lincheck/Fold circuit	110250
+span	Prove/Flock reductions/Lincheck/Partial fold	45375
+span	Prove/Flock reductions/Lincheck/Eq table	34750
+span	Prove/Flock reductions/Lincheck/Fold circuit	270625
+span	Prove/Flock reductions/Lincheck/Partial fold	9133500
+span	Prove/Flock reductions/Lincheck/Eq table	3625
+span	Prove/Flock reductions/Lincheck/Fold circuit	5708
+span	Prove/Flock reductions/Lincheck/Partial fold	2816375
+span	Prove/Flock reductions/Lincheck/Eq table	2459
+span	Prove/Flock reductions/Lincheck/Fold circuit	3709
+span	Prove/Flock reductions/Lincheck/Partial fold	5917
+span	Prove/Flock reductions/Lincheck/Eq table	2208
+span	Prove/Flock reductions/Lincheck/Fold circuit	3125
+span	Prove/Flock reductions/Lincheck/Partial fold	13250
+span	Prove/Flock reductions/Lincheck/Eq table	2250
+span	Prove/Flock reductions/Lincheck/Fold circuit	4084
+span	Prove/Flock reductions/Lincheck/Partial fold	2909709
+span	Prove/Flock reductions/Lincheck/Eq table	2458
+span	Prove/Flock reductions/Lincheck/Fold circuit	3459
+span	Prove/Flock reductions/Lincheck/Partial fold	3012625
+span	Prove/Flock reductions/Lincheck/Eq table	3167
+span	Prove/Flock reductions/Lincheck/Fold circuit	5250
+span	Prove/Flock reductions/Lincheck/Partial fold	34333
+span	Prove/Flock reductions/Lincheck/Eq table	2375
+span	Prove/Flock reductions/Lincheck/Fold circuit	4625
+span	Prove/Flock reductions/Lincheck/Partial fold	11375
+span	Prove/Flock reductions/Lincheck/Eq table	2334
+span	Prove/Flock reductions/Lincheck/Fold circuit	5333
+span	Prove/Flock reductions/Lincheck/Partial fold	3166
+span	Prove/Flock reductions/Lincheck/Eq table	2334
+span	Prove/Flock reductions/Lincheck/Fold circuit	3958
+span	Prove/Flock reductions/Lincheck/Partial fold	4542
+span	Prove/Flock reductions/Lincheck/Eq table	5583
+span	Prove/Flock reductions/Lincheck/Fold circuit	16667
+span	Prove/Flock reductions/Lincheck/Partial fold	1450416
+span	Prove/Flock reductions/Lincheck/Eq table	9959
+span	Prove/Flock reductions/Lincheck/Fold circuit	34292
+span	Prove/Flock reductions/Lincheck/Partial fold	1894583
+span	Prove/Flock reductions/Lincheck/Sumcheck	457709
+span	Prove/Flock reductions/Lincheck	38970792
+span	Prove/Flock reductions	489912125
+span	Prove/Prove bus/Bus leaves/EXT other tuples	64792
+span	Prove/Prove bus/Bus leaves/EXT other tuples	62084
+span	Prove/Prove bus/Bus leaves/EXT other tuples	62667
+span	Prove/Prove bus/Bus leaves/EXT other tuples	61417
+span	Prove/Prove bus/Bus leaves/EXT base pointers	64167
+span	Prove/Prove bus/Bus leaves/EXT ordinary offsets	62958
+span	Prove/Prove bus/Bus leaves/EXT ordinary offsets	62708
+span	Prove/Prove bus/Bus leaves/EXT base pointers	64083
+span	Prove/Prove bus/Bus leaves/EXT conditional b offsets	69834
+span	Prove/Prove bus/Bus leaves/EXT conditional b offsets	69583
+span	Prove/Prove bus/Bus leaves/EXT base pointers	62625
+span	Prove/Prove bus/Bus leaves/EXT ordinary offsets	66709
+span	Prove/Prove bus/Bus leaves/EXT ordinary offsets	63875
+span	Prove/Prove bus/Bus leaves/EXT other tuples	97500
+span	Prove/Prove bus/Bus leaves/EXT other tuples	175417
+span	Prove/Prove bus/Bus leaves/EXT other tuples	123542
+span	Prove/Prove bus/Bus leaves/EXT other tuples	157917
+span	Prove/Prove bus/Bus leaves/EXT other tuples	128833
+span	Prove/Prove bus/Bus leaves/EXT base pointers	108417
+span	Prove/Prove bus/Bus leaves/EXT ordinary offsets	94750
+span	Prove/Prove bus/Bus leaves/EXT ordinary offsets	117000
+span	Prove/Prove bus/Bus leaves/EXT base pointers	87334
+span	Prove/Prove bus/Bus leaves/EXT conditional b offsets	111583
+span	Prove/Prove bus/Bus leaves/EXT conditional b offsets	129083
+span	Prove/Prove bus/Bus leaves/EXT base pointers	140125
+span	Prove/Prove bus/Bus leaves/EXT ordinary offsets	116584
+span	Prove/Prove bus/Bus leaves/EXT ordinary offsets	134708
+span	Prove/Prove bus/Bus leaves	21946250
+span	Prove/Prove bus/Bus GKR	56114334
+span	Prove/Prove bus/Bus decompose	1214083
+span	Prove/Prove bus	126166166
+span	Prove/Prove constraints	39373041
+span	Prove/PCS open/Ring switch	177818250
+span	Prove/PCS open/Sumcheck/First pass	107633667
+span	Prove/PCS open/Sumcheck	107640209
+span	Prove/PCS open/Sumcheck/Sumcheck round	1000
+span	Prove/PCS open/Sumcheck	2917
+span	Prove/PCS open/Sumcheck/Sumcheck round	2500
+span	Prove/PCS open/Sumcheck	2875
+span	Prove/PCS open/Sumcheck/Sumcheck round	2625
+span	Prove/PCS open/Sumcheck	3291
+span	Prove/PCS open/Sumcheck/Sumcheck round/Fold weight	31076708
+span	Prove/PCS open/Sumcheck/Sumcheck round	54886875
+span	Prove/PCS open/Sumcheck	54889459
+span	Prove/PCS open/Sumcheck/Sumcheck round	4569875
+span	Prove/PCS open/Sumcheck	4572833
+span	Prove/PCS open/Sumcheck/Sumcheck round	4722333
+span	Prove/PCS open/Sumcheck	4725625
+span	Prove/PCS open/Commit/NTT	69580208
+span	Prove/PCS open/Commit/Merkle	875
+span	Prove/PCS open/Commit	69597791
+span	Prove/PCS open/Open	4485166
+span	Prove/PCS open/Induce/NTT	3587875
+span	Prove/PCS open/Induce	3614792
+span	Prove/PCS open/Introduce	754417
+span	Prove/PCS open/Sumcheck/Sumcheck round	962083
+span	Prove/PCS open/Sumcheck	964666
+span	Prove/PCS open/Sumcheck/Sumcheck round	3034750
+span	Prove/PCS open/Sumcheck	3037500
+span	Prove/PCS open/Sumcheck/Sumcheck round	166125
+span	Prove/PCS open/Sumcheck	167291
+span	Prove/PCS open/Sumcheck/Sumcheck round	79416
+span	Prove/PCS open/Sumcheck	79792
+span	Prove/PCS open/Commit/NTT	20887833
+span	Prove/PCS open/Commit/Merkle	708
+span	Prove/PCS open/Commit	20898958
+span	Prove/PCS open/Open	2701791
+span	Prove/PCS open/Induce	488916
+span	Prove/PCS open/Introduce	79042
+span	Prove/PCS open/Sumcheck/Sumcheck round	34250
+span	Prove/PCS open/Sumcheck	34875
+span	Prove/PCS open/Sumcheck/Sumcheck round	16625
+span	Prove/PCS open/Sumcheck	16959
+span	Prove/PCS open/Sumcheck/Sumcheck round	20292
+span	Prove/PCS open/Sumcheck	20583
+span	Prove/PCS open/Sumcheck/Sumcheck round	14709
+span	Prove/PCS open/Sumcheck	15000
+span	Prove/PCS open/Commit/NTT	8141167
+span	Prove/PCS open/Commit/Merkle	1041
+span	Prove/PCS open/Commit	8152250
+span	Prove/PCS open/Open	163334
+span	Prove/PCS open/Induce	65875
+span	Prove/PCS open/Introduce	14750
+span	Prove/PCS open/Sumcheck/Sumcheck round	7375
+span	Prove/PCS open/Sumcheck	8000
+span	Prove/PCS open/Sumcheck/Sumcheck round	3709
+span	Prove/PCS open/Sumcheck	4000
+span	Prove/PCS open/Sumcheck/Sumcheck round	1750
+span	Prove/PCS open/Sumcheck	2000
+span	Prove/PCS open/Sumcheck/Sumcheck round	1000
+span	Prove/PCS open/Sumcheck	1334
+span	Prove/PCS open/Commit/NTT	3622458
+span	Prove/PCS open/Commit/Merkle	792
+span	Prove/PCS open/Commit	3631416
+span	Prove/PCS open/Open	45000
+span	Prove/PCS open/Induce	13333
+span	Prove/PCS open/Introduce	1041
+span	Prove/PCS open/Sumcheck/Sumcheck round	583
+span	Prove/PCS open/Sumcheck	917
+span	Prove/PCS open/Sumcheck/Sumcheck round	292
+span	Prove/PCS open/Sumcheck	583
+span	Prove/PCS open/Sumcheck/Sumcheck round	167
+span	Prove/PCS open/Sumcheck	458
+span	Prove/PCS open/Sumcheck/Sumcheck round	166
+span	Prove/PCS open/Sumcheck	417
+span	Prove/PCS open/Final level/Sumcheck round	83
+span	Prove/PCS open/Final level/Sumcheck round	83
+span	Prove/PCS open/Final level/Sumcheck round	125
+span	Prove/PCS open/Final level	22541
+span	Prove/PCS open	476903750
+span	Prove	1366736625

@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "prove_seconds": 0.8795489999999999,
+    "child_user_s": 3.819545999999999,
+    "child_system_s": 0.856061,
+    "voluntary_context_switches": 14.0,
+    "involuntary_context_switches": 21191.5
+  },
+  "optimized": {
+    "prove_seconds": 0.839488,
+    "child_user_s": 3.686078,
+    "child_system_s": 0.8196760000000003,
+    "voluntary_context_switches": 11.5,
+    "involuntary_context_switches": 20344.0
+  }
+}

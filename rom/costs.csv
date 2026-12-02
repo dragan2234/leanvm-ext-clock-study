@@ -1,0 +1,10 @@
+design,placed,delta_vs_pinned,saved_pct_vs_pinned,pcs_lane_words,lane_delta_vs_pinned
+current_pinned,29058880,0,0.000000,29360128,0
+narrow_clock_no_rom,28010304,-1048576,3.608453,28311552,-1048576
+phase2_guarded_single_rom_ld,34170689,5111809,-17.591211,34603008,5242880
+phase2_guarded_overflow_no_x0,29981281,922401,-3.174248,30408704,1048576
+narrow_clock_single_rom_ld_zero_routing_price,29976385,917505,-3.157400,30408704,1048576
+overflow_narrow_clock_routing_at_zero,27883873,-1175007,4.043538,28311552,-1048576
+overflow_ext_quadratic_scalar_separate,28932705,-126175,0.434205,29360128,0
+overflow_ext_quadratic_scalar_fused,28277185,-781695,2.690038,28311552,-1048576
+overflow_ext_quadratic_scalar_fused_materialized_producer,32995777,3936897,-13.548000,33030144,3670016

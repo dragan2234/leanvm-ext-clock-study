@@ -1,0 +1,24 @@
+{
+  "started": "2026-12-01T23:30:21.711640+00:00",
+  "pairs": 30,
+  "cooldown_sec": 1.5,
+  "requested_workers": 4,
+  "sha256": {
+    "baseline": "b89adc2d4534c7f9f09bcee2a79cca740cef18dce87b3a341a8529518e1f57d6",
+    "optimized": "9d4b59989a1dfaeabc850b37b023daf5f1acaa429c57c173b3ab9bf3dc3561cd"
+  },
+  "start_conditions": {
+    "power": [
+      "Now drawing from 'AC Power'"
+    ],
+    "thermal": [
+      "Error:Failed to get thermal warning level with error code 0xe00002bc",
+      "Error: Failed to get performance warning level with error code 0xe00002bc",
+      "Error: No CPU power status with error code 0xe00002bc"
+    ],
+    "low_power": [
+      "AC Power:",
+      " lowpowermode         0"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+stage,baseline_median_ms,optimized_median_ms,paired_median_difference_ms,pairs_increase,n
+Prove,879.532833,839.473104,-39.559563,0,8
+Prove/Build witness,46.302166,45.236750,-0.703666,3,8
+Prove/Build witness/Build flock witnesses,36.290729,34.939751,-1.176437,2,8
+Prove/Build witness/Build flock witnesses/Build EXT clock,3.018666,1.867417,-1.152293,0,8
+Prove/Build witness/Fill columns,9.466354,9.641959,0.137334,4,8
+Prove/Commit,154.400937,152.873458,-1.702145,1,8
+Prove/Commit/Merkle,0.000896,0.000896,-0.000083,3,8
+Prove/Commit/NTT,154.363750,152.837063,-1.702209,1,8
+Prove/Execute program,34.305479,34.310021,0.086125,5,8
+Prove/Flock reductions,335.145624,320.715624,-15.158146,0,8
+Prove/Flock reductions/Lincheck,31.021375,30.498625,-0.517874,3,8
+Prove/Flock reductions/Lincheck/Sumcheck,0.458042,0.439000,-0.020541,0,8
+Prove/Flock reductions/Zerocheck,302.894001,288.839000,-14.371708,0,8
+Prove/PCS open,230.505166,220.371229,-10.559083,0,8
+Prove/PCS open/Sumcheck,110.231020,104.429104,-5.925645,0,8
+Prove/Prove bus,53.864250,53.896917,-0.027500,4,8
+Prove/Prove bus/Bus GKR,35.210437,35.299687,0.081312,5,8
+Prove/Prove bus/Bus decompose,0.317937,0.323021,0.003645,5,8
+Prove/Prove bus/Bus leaves,14.896708,14.844959,0.014813,4,8
+Prove/Prove bus/Bus leaves/EXT address offsets,0.599981,0.916354,0.279251,7,8
+Prove/Prove bus/Bus leaves/EXT all,1.330461,1.659917,0.305769,6,8
+Prove/Prove bus/Bus leaves/EXT base pointers,0.276564,0.308166,0.027500,6,8
+Prove/Prove bus/Bus leaves/EXT conditional b offsets,0.215228,0.352375,0.138229,7,8
+Prove/Prove bus/Bus leaves/EXT ordinary offsets,0.372916,0.565542,0.140418,7,8
+Prove/Prove bus/Bus leaves/EXT other tuples,0.436314,0.435522,0.005874,5,8
+Prove/Prove constraints,10.516708,10.242209,-0.174666,2,8

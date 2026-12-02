@@ -1,0 +1,2 @@
+threads,clock_positions,stride,ext_rows,cycles,placed,lane_words,prove_seconds,peak_rss_bytes,proof_bytes
+6,1952,32,32768,643615,28075840,28311552,0.845355,3675242496,344282
